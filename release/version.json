@@ -1,21 +1,26 @@
 {
   "app": "claude-accounts",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "date": "2026-12-27",
   "notes": {
-    "ro": "Notificare când apare o versiune nouă, comutator în panou.",
-    "en": "Notification when a new version is out, with a switch in the panel."
+    "ro": "Creat de Virtuos Art Lab. Instalare care recunoaște singură sistemul.",
+    "en": "Created by Virtuos Art Lab. Installer that detects your system."
   },
   "files": {
     "windows": {
       "file": "switcher.ps1",
-      "sha256": "a2b77e3955d187dbe6bf2f8b826d50bcaf036c24257abd69390a08384b5fa28d",
-      "size": 45259
+      "sha256": "b9fe94c1a8c0d00937706c0a4118f5a5a4348c8e31c97e1aeae138ca99c0e646",
+      "size": 48240
     },
     "maclinux": {
       "file": "claude_accounts.py",
-      "sha256": "a849cc14c48de749c98ab162feb297399fdc7ad97fbaa5f308d526a8b7afa1db",
-      "size": 36625
+      "sha256": "aabc483990f1b7e19f7967f5f6c1223cba6f736f77c60a577e3d6600019c14cb",
+      "size": 38238
+    },
+    "zip": {
+      "file": "Claude-Accounts.zip",
+      "sha256": "726d2817e6dae8ce483b8fc448643dadeb6a8fcdd7a92d663f705e54837046a5",
+      "size": 37449
     }
   }
 }

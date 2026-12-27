@@ -10,7 +10,7 @@ Run it from the repository folder. It:
   2. copies both into release/, computes their SHA-256,
   3. writes release/version.json and signs it (release/version.json.sig),
   4. checks the signature with the public key built into the apps,
-  5. builds release/Claude-Accounts.zip for new users.
+  5. builds release/Claude-Accounts.zip for new users (its hash is in version.json too).
 Then commit and push the repository (or upload the changed files on github.com).
 Installed apps pick the update up the next time their panel opens.
 """
@@ -90,6 +90,15 @@ def main():
         open(dst, "wb").write(open(src, "rb").read())
         files[kind] = {"file": name, "sha256": sha256(dst), "size": os.path.getsize(dst)}
 
+    zpath = os.path.join(OUT, "Claude-Accounts.zip")
+    with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
+        for rel in ZIP_FILES:
+            info = zipfile.ZipInfo("Claude-Accounts/" + rel, date_time=datetime.datetime.now().timetuple()[:6])
+            info.external_attr = (0o755 if rel.endswith((".sh", ".command", ".py")) else 0o644) << 16
+            info.compress_type = zipfile.ZIP_DEFLATED
+            z.writestr(info, open(os.path.join(ROOT, rel), "rb").read())
+    files["zip"] = {"file": "Claude-Accounts.zip", "sha256": sha256(zpath), "size": os.path.getsize(zpath)}
+
     manifest = {
         "app": "claude-accounts",
         "version": a.version,
@@ -107,14 +116,6 @@ def main():
         n, e = embedded_public_key(src)
         if not rsa_tool.verify(data, sig, n, e):
             sys.exit("Signature does NOT match the public key inside %s. Wrong private key?" % src)
-
-    zpath = os.path.join(OUT, "Claude-Accounts.zip")
-    with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
-        for rel in ZIP_FILES:
-            info = zipfile.ZipInfo("Claude-Accounts/" + rel, date_time=datetime.datetime.now().timetuple()[:6])
-            info.external_attr = (0o755 if rel.endswith((".sh", ".command", ".py")) else 0o644) << 16
-            info.compress_type = zipfile.ZIP_DEFLATED
-            z.writestr(info, open(os.path.join(ROOT, rel), "rb").read())
 
     print("Release %s ready in %s" % (a.version, OUT))
     print("  version.json, version.json.sig, switcher.ps1, claude_accounts.py, Claude-Accounts.zip")

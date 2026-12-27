@@ -23,10 +23,12 @@ VIAddVersionKey /LANG=0 "ProductName" "${APP}"
 VIAddVersionKey /LANG=0 "ProductVersion" "${VERSION}"
 VIAddVersionKey /LANG=0 "FileVersion" "${VERSION}"
 VIAddVersionKey /LANG=0 "FileDescription" "${APP} Setup (unofficial, not affiliated with Anthropic)"
-VIAddVersionKey /LANG=0 "LegalCopyright" "(c) 2026 GET INNOVATION DEV S.R.L. - MIT License"
+VIAddVersionKey /LANG=0 "LegalCopyright" "(c) 2026 Virtuos Art Lab SRL - MIT License"
 
 !define MUI_ICON "app.ico"
 !define MUI_UNICON "app.ico"
+!define MUI_WELCOMEFINISHPAGE_BITMAP "welcome.bmp"
+!define MUI_UNWELCOMEFINISHPAGE_BITMAP "welcome.bmp"
 !define MUI_WELCOMEPAGE_TEXT "$(WelcomeText)"
 !define MUI_FINISHPAGE_RUN
 !define MUI_FINISHPAGE_RUN_FUNCTION RunApp
@@ -39,8 +41,8 @@ VIAddVersionKey /LANG=0 "LegalCopyright" "(c) 2026 GET INNOVATION DEV S.R.L. - M
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "Romanian"
 
-LangString WelcomeText ${LANG_ENGLISH} "Use several Claude accounts side by side in Claude Desktop.$\r$\n$\r$\nUnofficial tool, not affiliated with Anthropic.$\r$\n$\r$\nWhat it adds to this computer, for your user only:$\r$\n- the program and a Start menu shortcut$\r$\n- a scheduled task that checks GitHub once a day for a new version (you can turn it off in the panel)$\r$\n- a claude-accounts: link, used when you click the notification$\r$\n$\r$\nYour Claude sign-ins are not touched."
-LangString WelcomeText ${LANG_ROMANIAN} "Folosește mai multe conturi Claude în paralel în Claude Desktop.$\r$\n$\r$\nInstrument neoficial, fără legătură cu Anthropic.$\r$\n$\r$\nCe adaugă pe acest calculator, doar pentru utilizatorul tău:$\r$\n- programul și o scurtătură în meniul Start$\r$\n- o sarcină programată care verifică pe GitHub, o dată pe zi, dacă există o versiune nouă (o poți opri din panou)$\r$\n- un link claude-accounts:, folosit la click pe notificare$\r$\n$\r$\nLogin-urile tale din Claude nu sunt atinse."
+LangString WelcomeText ${LANG_ENGLISH} "Use several Claude accounts side by side in Claude Desktop.$\r$\nCreated by Virtuos Art Lab. Unofficial tool, not affiliated with Anthropic.$\r$\n$\r$\nWhat it adds to this computer, for your user only:$\r$\n- the program and a Start menu shortcut$\r$\n- a scheduled task that checks GitHub once a day for a new version (you can turn it off in the panel)$\r$\n- a claude-accounts: link, used when you click the notification$\r$\n$\r$\nYour Claude sign-ins are not touched."
+LangString WelcomeText ${LANG_ROMANIAN} "Folosește mai multe conturi Claude în paralel în Claude Desktop.$\r$\nCreat de Virtuos Art Lab. Instrument neoficial, fără legătură cu Anthropic.$\r$\n$\r$\nCe adaugă pe acest calculator, doar pentru utilizatorul tău:$\r$\n- programul și o scurtătură în meniul Start$\r$\n- o sarcină programată care verifică pe GitHub, o dată pe zi, dacă există o versiune nouă (o poți opri din panou)$\r$\n- un link claude-accounts:, folosit la click pe notificare$\r$\n$\r$\nLogin-urile tale din Claude nu sunt atinse."
 LangString AskProfiles ${LANG_ENGLISH} "Also delete the extra Claude profiles and their sign-ins?$\r$\n$\r$\nChoose No to keep them. Your main Claude account is never touched."
 LangString AskProfiles ${LANG_ROMANIAN} "Ștergi și profilurile Claude suplimentare, împreună cu login-urile lor?$\r$\n$\r$\nAlege Nu ca să le păstrezi. Contul principal nu este atins."
 
@@ -57,7 +59,7 @@ Section
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKCU "${UNINST}" "DisplayName" "${APP}"
   WriteRegStr HKCU "${UNINST}" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKCU "${UNINST}" "Publisher" "GET INNOVATION DEV S.R.L."
+  WriteRegStr HKCU "${UNINST}" "Publisher" "Virtuos Art Lab SRL"
   WriteRegStr HKCU "${UNINST}" "DisplayIcon" "$INSTDIR\app.ico"
   WriteRegStr HKCU "${UNINST}" "URLInfoAbout" "https://github.com/anndrei1906/Multiple-Claude-Accounts"
   WriteRegStr HKCU "${UNINST}" "InstallLocation" "$INSTDIR"

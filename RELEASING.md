@@ -24,7 +24,7 @@ Numărul versiunii trebuie să fie mai mare decât cel publicat; scriptul refuz�
 ## Instalatorul .exe
 După push, publică un tag cu același număr. GitHub Actions verifică semnătura, construiește `Claude-Accounts-Setup.exe` din sursă și îl pune la Releases:
 ```
-git tag v1.2.0
-git push origin v1.2.0
+git tag v1.3.0
+git push origin v1.3.0
 ```
 Dacă tag-ul nu corespunde cu `release/version.json`, build-ul se oprește.

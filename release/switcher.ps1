@@ -1,10 +1,10 @@
 ﻿# Claude Accounts / Conturi Claude - switch between several Claude Desktop accounts on Windows.
-# Unofficial tool, not affiliated with Anthropic. MIT License.
+# Created by Virtuos Art Lab SRL. Unofficial tool, not affiliated with Anthropic. MIT License.
 param([switch]$CheckUpdate)   # -CheckUpdate: verificare in fundal, fara fereastra
 $ErrorActionPreference = 'Stop'
 
 # ---------- Versiune si actualizari semnate ----------
-$AppVersion = '1.2.0'
+$AppVersion = '1.3.0'
 $UpdateBase      = 'https://raw.githubusercontent.com/anndrei1906/Multiple-Claude-Accounts/main/release/'
 $UPDATE_PUBKEY_N = 'roHMf05on69Ufnb1/c/6dXUzrSFsHfcOQUKgP8KPKCOMaTwCfNSA7ace1X85BBh6X0RzEkF1c/fLV12lUy9hyKJttB1qmkCtmozRRgxkLcX5iqVx/piHzTEJiry6hNe+z7OqmKdw3ayiepAm/WKymmEZXYT7o3087A93BOpTsopVde+/gx6jy1Mn+Gvw0ed/6Zv2fMP7rbctfDRQXhczsmveNEuj/gQDb1x4z8IT5QwQub6FXV6BMcqRWtWJzKqE9Q2OtNQY+CB9Hnr+wuN++0ByihxvfVLy5u6iVhyL7QyQI75hObmWJLjFl3fJkV6ALGwBM1U2eTj+xMzJbboSOk5MIFnQ9M+9HjNcSuWWtroVXo7BzxJEBIi3ctZUgWzc6locGpLwtmY51ndTUy5hO4zj4xPthLb/Y6JKSMNol3k8iKFJ2qpABvQqOAB9bM3tMV5pdtSbCKHjhXorLcmw80DlMO04bDyF+0CRkWGMTyM5VpwdEF4YI6BXaL6um3TP'
 $UPDATE_PUBKEY_E = 'AQAB'
@@ -26,6 +26,7 @@ $T = if ($IsRo) { @{
     cancel='Anulează'; save='Salvează'; desc='Comută între conturile Claude'; err='A apărut o eroare'; details='Detalii'
     noClaude='Nu am găsit aplicația Claude Desktop instalată.'
     updAvail='Versiune nouă disponibilă: {0}'; updBtn='Actualizează'; updating='Se actualizează...'; updFail='Actualizarea a eșuat: {0}'
+    madeBy='Creat de Virtuos Art Lab'
     notifyLbl='Anunță-mă când apare o versiune nouă'; notifyTip='Verifică o dată pe zi în fundal, printr-o sarcină programată Windows'
     toastBody='Click pentru a deschide panoul și a actualiza.'; onTitle='Notificările sunt active'; onBody='Vei fi anunțat aici când apare o versiune nouă. Le poți opri din panou.'
 } } else { @{
@@ -37,6 +38,7 @@ $T = if ($IsRo) { @{
     cancel='Cancel'; save='Save'; desc='Switch between your Claude accounts'; err='An error occurred'; details='Details'
     noClaude='Claude Desktop does not seem to be installed.'
     updAvail='New version available: {0}'; updBtn='Update'; updating='Updating...'; updFail='Update failed: {0}'
+    madeBy='Created by Virtuos Art Lab'
     notifyLbl='Notify me about new versions'; notifyTip='Checks once a day in the background, using a Windows scheduled task'
     toastBody='Click to open the panel and update.'; onTitle='Notifications are on'; onBody='You will be told here when a new version is available. You can turn this off in the panel.'
 } }
@@ -588,6 +590,10 @@ $Styles
         <CheckBox x:Name="NotifyBox" Content="$($T.notifyLbl)" ToolTip="$($T.notifyTip)" Foreground="#9C9A92" FontSize="11" HorizontalAlignment="Left" VerticalContentAlignment="Center" Cursor="Hand"/>
         <TextBlock Text="v$AppVersion" Foreground="#6B6A66" FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Center"/>
       </Grid>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
+        <Image x:Name="Brand" Width="18" Height="18" Margin="0,0,7,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+        <TextBlock Text="$($T.madeBy)" Foreground="#9C9A92" FontSize="11" VerticalAlignment="Center"/>
+      </StackPanel>
     </StackPanel>
    </Grid>
   </Border>
@@ -651,6 +657,15 @@ $CardHov = $bc.ConvertFromString('#E03A3936')
 
 $script:Window = [Windows.Markup.XamlReader]::Parse($MainXaml)
 try { if (Test-Path $IconPath) { $script:Window.Icon = [System.Windows.Media.Imaging.BitmapFrame]::Create([Uri]$IconPath) } } catch {}
+$BrandPng = 'iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAABgFBMVEX8/fwNhlAHOzdtt1MRlU0QeGYKRToKeUvP5tQMZlTZ5+MNV0tUl0sQSkNKh0xlp1NoxWxTynH///9O1IkAAAA0pUw30YTM2NULWDsTg2RPqUvl6+g0dUgozXuu2LMnh3BCeU3+/v4JaDsriVJtu2cgTUpZs1K018kIhz0kVk8vzoFL0H2Sya78/Pz+/v7+/f4raUYtlWtruJFn1YyHxHHY9OMRbWEKdjmPyo+26s3T8d0cynclnko20HxMm22R04+O4rBIqW5umIdmwF0FkT5Nj4VQnI5hm1R1opZt3aKQu4ypvLmo1ZkALisiWz0pYzlDamZReWlatoFqq2t4tKl5w5p84K6Ep5qHunWkyrSy577B37fD4Lg9ZWEwcjc6gTohmz84pGlCkj1Ss3xVwl9ihoBinHuTqaaEvq2e1a2e6cOmz8fAzcvh7t7i8NsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAhrpfNAAAAgHRSTlP+//////////7//v////////8B/wD///7////+//////+X/////v////7///8tfNn////////////////////////////////////////////////////////////+//////////////////////8AAAAAAAAAAAAAAAAAAAAAAM583joAAAQPSURBVHhelZZXd9s4EIUvCIqgJFIkJZEWaUlWs6zi3h3bcY0Tp9fNZrO99///uGcGkK2cdU7i+ySA8+HODACRqJbL1aX2Cj6plfYSxaJcri5/MthouVouo1xtf2480C6XUV3GLElT179u1nIVS8A3lu9bzzni9Gm9VSp5QSBlE8BGpVK5BLA1GiVJowJgCW3g0RPLsp48IsB9ulpvlTwvCHoAmlE0PtwCcLnfaDQadygpUH+eW5ZlDdniwTNyuB8EXwOIoqhxDGBvf9QY7X9Bz3U7/7Ysy7F+4yLqdQa+BHAURRGlgUpjNGok01W9sBzHKvLMw2+phswF7oRhFH0F4M9G0hjt700DM5bjONZbniqVPM9jg7Mw2qCZJElG+2x1rV+IKHJv333neZ4LuDIMIxfA8WGSJFzxlAqO49ScU57xPO8hgE0Znh1RSxOK54qnderUarUOLYjmj9k/ZCDPzmjZjcNKkuiEpl1mi7VavvMrzwfaQMrH1NKoUqkc6opNHbMFGryt5Ttqhy3cWeC9lFLSIIzGlTHXjmPT2Rmder2j1M7dSZoUT4ej+XMUjce029gyiaGQ53UXO0qJnQVNNDMpN9kgDMOIdhu4PDQpFTp63e6OEgNj0e9LScscSSL48d64MgFUZ4ZX3RFCDCgP7Mb9jAxcKWXYp90GNqYAk/rJQAhxQNnGcZZRD6lVcldXHI31vgMFJRSnvjcQwh4sAusHcUxhTYrn1LAVRdEVIIRaY/RE2LZtw7XjOKMxx9Nm0MkNw0gXg4IQQnHqLgGDNy/t2P6DKskmmwG3T8VPAUJbrLOFbdsnhGfUK7pIQCh7vV5vGlCLxkwDVFMvzvp93gw8JquepGtrUhJibtriJ6r4IM4yukjAv1yMvALSNM2l6ncmbLagsPgg1r0CNgOtiUOOlfKzRSFs8YZ+nMemV3ifGeCVSUkD6jUP14SwKU/bPoi/594hyILAIwUfALkcH/N3QlD9L89Nr4BdDvZKpdL9D4H8A21BHV64KgWuiSYZYDuf397ezuVy3JIFaumasO3zdX7+qkuLl1qtVn0C5LW28xd6BSqdzwipOeh26/V6fXV19VnLOBSLxaImzPVBKmw+hQDuds36rVb9xRSgmXt6Zl0JW/wwsfufCr5P8UywhStIXNCNKvgsJviAXKhUCF3xRwDHcTRRJOAvlabm9H4EcOiPVRN0uedyaarW3YlmpmSKduj14Ph+0aeiX6s0TbkKoZTqdGo1+mdn+QbgARMFgE+WAYRS+XztmmBgBS7zjuNbdDYu8teA0oAzsfApvI0Z7efwW26B4nNKqRsyIqCNJRTm/fn5+eHQp/fovdycUZfER2I4HM6T/CG9dj//w4G0XL39p8OtP05u+/nzH2rIcR71u9rjAAAAAElFTkSuQmCC'
+try {
+    $bi = New-Object System.Windows.Media.Imaging.BitmapImage
+    $bi.BeginInit()
+    $bi.CacheOption = 'OnLoad'
+    $bi.StreamSource = New-Object System.IO.MemoryStream(,[Convert]::FromBase64String($BrandPng))
+    $bi.EndInit()
+    $script:Window.FindName('Brand').Source = $bi
+} catch { Log "logo: $($_.Exception.Message)" }
 $Root = $script:Window.FindName('Root')
 try { $Root.Children.Insert(0, (New-Object ClaudeFx.Backdrop)) } catch { Log "fundal: $($_.Exception.Message)" }
 $Root.Add_SizeChanged({ $this.Clip = New-Object System.Windows.Media.RectangleGeometry((New-Object System.Windows.Rect(0, 0, $this.ActualWidth, $this.ActualHeight)), 13, 13) })

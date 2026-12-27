@@ -1,5 +1,7 @@
 # Claude Accounts (Conturi Claude)
 
+Created by **Virtuos Art Lab SRL**
+
 Use several Claude accounts side by side in the **Claude Desktop** app, on Windows, macOS and Linux.
 A small panel lists your accounts with their name and email, shows which ones are running, and opens or brings any of them to the front with one click.
 
@@ -14,6 +16,15 @@ Claude Desktop keeps one sign-in per profile folder. For every extra account, th
 Nothing is sent anywhere. The tool never reads passwords, cookies or tokens. Claude does not store the account email locally in plain text, so you type it once per account; the list is saved only on your computer.
 
 ## Install
+
+**Easiest:** open the [download page](https://anndrei1906.github.io/Multiple-Claude-Accounts/). It recognizes Windows, macOS or Linux and shows the right installer.
+
+On macOS and Linux, the same command works on both and detects the system:
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/anndrei1906/Multiple-Claude-Accounts/main/install.sh)"
+```
+
+Or install by hand:
 
 Download the ZIP and extract it first.
 
@@ -87,7 +98,7 @@ Folosește mai multe conturi Claude în paralel în aplicația **Claude Desktop*
 
 **Cum funcționează:** pentru fiecare cont suplimentar, Claude Desktop pornește cu propriul folder de profil, deci fiecare cont își păstrează login-ul, conversațiile și setările. Contul principal rămâne neatins. Nu se trimite nimic nicăieri și nu se citesc parole, cookie-uri sau token-uri. Email-ul îl scrii o singură dată pentru fiecare cont.
 
-**Instalare** (dezarhivează ZIP-ul mai întâi):
+**Instalare:** deschide [pagina de descărcare](https://anndrei1906.github.io/Multiple-Claude-Accounts/). Recunoaște singură Windows, macOS sau Linux. Manual (dezarhivează ZIP-ul mai întâi):
 - **Windows:** rulează `Claude-Accounts-Setup.exe` din [Releases](https://github.com/anndrei1906/Multiple-Claude-Accounts/releases/latest) sau, din ZIP, dublu-click pe `windows\Install.cmd`. Apoi în Start: click dreapta pe **Conturi Claude** > **Pin to taskbar**.
 - **macOS:** click dreapta pe `mac-linux/install-mac.command` > **Open**. Aplicația apare în `Applications` din folderul tău; trage-o în Dock.
 - **Linux:** `cd mac-linux && bash install-linux.sh`, apoi caută **Conturi Claude** în meniul de aplicații.

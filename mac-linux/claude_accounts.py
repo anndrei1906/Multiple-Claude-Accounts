@@ -5,6 +5,7 @@ Claude Accounts / Conturi Claude
 Switch between several Claude Desktop accounts on macOS and Linux.
 Each extra account runs Claude Desktop with its own profile folder (--user-data-dir).
 
+Created by Virtuos Art Lab SRL.
 Unofficial tool, not affiliated with Anthropic. MIT License.
 """
 import base64
@@ -32,10 +33,12 @@ except ImportError:  # pragma: no cover
     sys.exit(1)
 
 # ---------------------------------------------------------------- version and signed updates
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.3.0"
 UPDATE_BASE = "https://raw.githubusercontent.com/anndrei1906/Multiple-Claude-Accounts/main/release/"
 UPDATE_PUBKEY_N = "roHMf05on69Ufnb1/c/6dXUzrSFsHfcOQUKgP8KPKCOMaTwCfNSA7ace1X85BBh6X0RzEkF1c/fLV12lUy9hyKJttB1qmkCtmozRRgxkLcX5iqVx/piHzTEJiry6hNe+z7OqmKdw3ayiepAm/WKymmEZXYT7o3087A93BOpTsopVde+/gx6jy1Mn+Gvw0ed/6Zv2fMP7rbctfDRQXhczsmveNEuj/gQDb1x4z8IT5QwQub6FXV6BMcqRWtWJzKqE9Q2OtNQY+CB9Hnr+wuN++0ByihxvfVLy5u6iVhyL7QyQI75hObmWJLjFl3fJkV6ALGwBM1U2eTj+xMzJbboSOk5MIFnQ9M+9HjNcSuWWtroVXo7BzxJEBIi3ctZUgWzc6locGpLwtmY51ndTUy5hO4zj4xPthLb/Y6JKSMNol3k8iKFJ2qpABvQqOAB9bM3tMV5pdtSbCKHjhXorLcmw80DlMO04bDyF+0CRkWGMTyM5VpwdEF4YI6BXaL6um3TP"
 UPDATE_PUBKEY_E = "AQAB"
+
+BRAND_PNG = ("iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAMAAABhEH5lAAABgFBMVEX7/fyQxbD9/v6Mtam0yMOr1K226c3T6tPi7egCd1NptlORqKUSSkQGiEkqiHEyk3MCOy4IWE0DaVgCdzMyeWkqmlIpynFtto90xnqJqZSCwnSO47XJ2dLX6uLU9eQAFBAAKSUBRjAAXSgTyHEyY103hjMknTUxpV5Ri2VcnkldoE9Tu1JZ2JRmmnJ1o4qGnpyBypCourmw1cem4bHj8Nz///8AJB4AMB4Abi0MbmEAhy8FkkQvW1gkZDA2dTkiiFgqomFHbmtOfHVIhzxEhUNYrT1WrH5Yp5JVqqpSs3FWwFxdzXlH0n5hjG19kI5lsT98sHJv1Y1r3qWIvnqX36mqqqqqzp+qx6am1JO+8NXB4LEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwymQdAAAAgHRSTlP+/4L///////////7+/////////////v///////////v7//////////////////////////wP///////////////////////8D////////////////A///////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB2sr90AAAD3SURBVHheXZDVUsNQAETPjSdNmqSSpm7U3XAo7u7w/x/CNPAC+3jm7MzO8irxJ9IFknJXQMm+v+nkP9HySBArH1LYO+4wC0qlehBV1jyFbEPl6oV+XYuQ4qUodvmw0IKniBi0ayrG/P6L65sSeWBIIZmG0ELtzdD6wHLKWVLVmzpWDsJHIO6iOwetS8JTHbU3BlxzSsbZKWrNHHNrZRI3XQwnQyut89ztPKzQVkIgENtj1MbJfhtI+YkUGE4aMoPB7XA1vur7Mufmz+4ou55tK0XTFULIciw2AexK5Yh4wkxu1qob62UbpMloZBiy+JWyisTi/4WLb198GE7TNe2ZAAAAAElFTkSuQmCC")
 
 IS_MAC = sys.platform == "darwin"
 HOME = os.path.expanduser("~")
@@ -95,6 +98,7 @@ T = {
     "upd_btn": "Actualizează" if RO else "Update",
     "updating": "Se actualizează..." if RO else "Updating...",
     "upd_fail": "Actualizarea a eșuat: %s" if RO else "Update failed: %s",
+    "made_by": "Creat de Virtuos Art Lab" if RO else "Created by Virtuos Art Lab",
     "notify": "Anunță-mă când apare o versiune nouă" if RO else "Notify me about new versions",
     "toast": ("Deschide Conturi Claude pentru a actualiza." if RO else "Open Claude Accounts to update."),
     "on_title": "Notificările sunt active" if RO else "Notifications are on",
@@ -510,8 +514,6 @@ class App:
         self.root.after(500, self._poll_update)
         if self.upd_state["notify"] and int(self.upd_state["setup"]) < 1:
             self.root.after(1500, lambda: self._set_notify(True))
-        if not (MAC_APP if IS_MAC else LINUX_EXE):
-            self.cv.create_text(self.W / 2, self.H - 8, text=T["no_claude"], fill=AMBER, font=self.f_small, anchor="s", tags="warn")
 
     def _set_icon(self):
         if IS_MAC:
@@ -543,11 +545,13 @@ class App:
         self.cards = {}
         ids = list_profiles()
         bar = (self.BAR_H + self.GAP) if self.update else 0
-        self.H = self.PAD + self.HEAD + bar + len(ids) * (self.CARD_H + self.GAP) + self.ADD_H + self.PAD + 14
+        self.H = self.PAD + self.HEAD + bar + len(ids) * (self.CARD_H + self.GAP) + self.ADD_H + self.PAD + 42
         cv.configure(height=self.H)
         P, W = self.PAD, self.W
         cv.create_text(P, P + 4, text=T["app"], fill=TEXT, font=self.f_title, anchor="nw", tags="ui")
-        cv.create_text(P, P + 36, text=T["subtitle"], fill=MUTED, font=self.f_sub, anchor="nw", tags="ui")
+        found = MAC_APP if IS_MAC else LINUX_EXE
+        cv.create_text(P, P + 36, text=T["subtitle"] if found else T["no_claude"], fill=MUTED if found else AMBER,
+                       font=self.f_sub, anchor="nw", tags="ui")
         y = P + self.HEAD
         if self.update:
             self._update_bar(y)
@@ -573,6 +577,14 @@ class App:
         cv.tag_bind("notifybox", "<ButtonRelease-1>", lambda e: self._set_notify(not self.upd_state["notify"]))
         cv.create_text(W - P - 2, y + self.ADD_H + 10, text="v" + APP_VERSION, fill=GREY,
                        font=(self.family, 9), anchor="ne", tags="ui")
+        by = ny + 32
+        tid = cv.create_text(W / 2 + 12, by, text=T["made_by"], fill=MUTED, font=(self.family, 9), tags="ui")
+        try:
+            if not hasattr(self, "_brand"):
+                self._brand = tk.PhotoImage(data=BRAND_PNG)
+            cv.create_image(cv.bbox(tid)[0] - 15, by, image=self._brand, tags="ui")
+        except tk.TclError:
+            pass  # very old Tk without PNG support: text only
         self.update_status()
 
     def _set_notify(self, on):

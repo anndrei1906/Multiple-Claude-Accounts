@@ -8,3 +8,6 @@ release/** -text
 *.ico binary
 *.nsi text eol=lf
 *.yml text eol=lf
+*.png binary
+*.bmp binary
+*.html text eol=lf

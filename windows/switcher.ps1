@@ -26,7 +26,7 @@ if ($RunCode) {
 }
 
 # ---------- Versiune si actualizari semnate ----------
-$AppVersion = '1.5.1'
+$AppVersion = '1.5.2'
 $UpdateBase      = 'https://raw.githubusercontent.com/anndrei1906/Multiple-Claude-Accounts/main/release/'
 $UPDATE_PUBKEY_N = 'roHMf05on69Ufnb1/c/6dXUzrSFsHfcOQUKgP8KPKCOMaTwCfNSA7ace1X85BBh6X0RzEkF1c/fLV12lUy9hyKJttB1qmkCtmozRRgxkLcX5iqVx/piHzTEJiry6hNe+z7OqmKdw3ayiepAm/WKymmEZXYT7o3087A93BOpTsopVde+/gx6jy1Mn+Gvw0ed/6Zv2fMP7rbctfDRQXhczsmveNEuj/gQDb1x4z8IT5QwQub6FXV6BMcqRWtWJzKqE9Q2OtNQY+CB9Hnr+wuN++0ByihxvfVLy5u6iVhyL7QyQI75hObmWJLjFl3fJkV6ALGwBM1U2eTj+xMzJbboSOk5MIFnQ9M+9HjNcSuWWtroVXo7BzxJEBIi3ctZUgWzc6locGpLwtmY51ndTUy5hO4zj4xPthLb/Y6JKSMNol3k8iKFJ2qpABvQqOAB9bM3tMV5pdtSbCKHjhXorLcmw80DlMO04bDyF+0CRkWGMTyM5VpwdEF4YI6BXaL6um3TP'
 $UPDATE_PUBKEY_E = 'AQAB'
@@ -47,7 +47,7 @@ $T = if ($IsRo) { @{
     edit='Editează contul'; newAcc='Cont nou'; nameLbl='Nume (ex.: Muncă, Personal)'; emailLbl='Email-ul contului'
     cancel='Anulează'; save='Salvează'; desc='Comută între conturile Claude'; err='A apărut o eroare'; details='Detalii'
     noClaude='Nu am găsit aplicația Claude Desktop instalată.'
-    updAvail='Versiune nouă disponibilă: {0}'; updBtn='Actualizează'; updating='Se actualizează...'; updFail='Actualizarea a eșuat: {0}'
+    updAvail='Versiune nouă: {0}'; updBtn='Actualizează'; updating='Se instalează'; updFail='Actualizarea a eșuat: {0}'
     madeBy='Creat de Virtuos Art Lab'; termTip='Deschide Claude Code în terminal, cu acest cont'
     noCode="Claude Code nu este instalat pe acest calculator.`n`nDeschid pagina oficială de instalare?"
     notifyLbl='Anunță-mă când apare o versiune nouă'; notifyTip='Verifică o dată pe zi în fundal, printr-o sarcină programată Windows'
@@ -60,7 +60,7 @@ $T = if ($IsRo) { @{
     edit='Edit account'; newAcc='New account'; nameLbl='Name (e.g. Work, Personal)'; emailLbl='Account email'
     cancel='Cancel'; save='Save'; desc='Switch between your Claude accounts'; err='An error occurred'; details='Details'
     noClaude='Claude Desktop does not seem to be installed.'
-    updAvail='New version available: {0}'; updBtn='Update'; updating='Updating...'; updFail='Update failed: {0}'
+    updAvail='New version: {0}'; updBtn='Update'; updating='Installing'; updFail='Update failed: {0}'
     madeBy='Created by Virtuos Art Lab'; termTip='Open Claude Code in a terminal with this account'
     noCode="Claude Code is not installed on this computer.`n`nOpen the official install page?"
     notifyLbl='Notify me about new versions'; notifyTip='Checks once a day in the background, using a Windows scheduled task'
@@ -642,15 +642,27 @@ $Styles
         <Button x:Name="CloseBtn" Style="{StaticResource Icon}" Content="&#xE8BB;" ToolTip="$($T.close)"
                 HorizontalAlignment="Right" VerticalAlignment="Top"/>
       </Grid>
-      <Border x:Name="UpdBar" Visibility="Collapsed" Background="#E0382A23" BorderBrush="#D97757" BorderThickness="1" CornerRadius="10" Padding="12,9" Margin="0,0,0,10">
-        <Grid>
-          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-          <StackPanel VerticalAlignment="Center">
-            <TextBlock x:Name="UpdText" Foreground="#F5F4EE" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"/>
-            <TextBlock x:Name="UpdNotes" Foreground="#C9C7BF" FontSize="11" TextWrapping="Wrap" Margin="0,2,0,0"/>
-          </StackPanel>
-          <Button x:Name="UpdBtn" Grid.Column="1" Style="{StaticResource Accent}" VerticalAlignment="Center" Margin="10,0,0,0"/>
-        </Grid>
+      <Border x:Name="UpdBar" Visibility="Collapsed" BorderBrush="#66D97757" BorderThickness="1" CornerRadius="12" Margin="0,0,0,12">
+        <Border.Background>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#F0452E24" Offset="0"/><GradientStop Color="#E02C2B29" Offset="1"/>
+          </LinearGradientBrush>
+        </Border.Background>
+        <StackPanel>
+          <Grid Margin="12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <Grid Width="40" Height="40" Margin="0,0,12,0" VerticalAlignment="Center">
+              <Ellipse Fill="#33D97757"/>
+              <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="17" Foreground="#F2B89E" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Grid>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock x:Name="UpdText" Foreground="#F5F4EE" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"/>
+              <TextBlock x:Name="UpdNotes" Foreground="#C9C7BF" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"/>
+            </StackPanel>
+            <Button x:Name="UpdBtn" Grid.Column="2" Style="{StaticResource Accent}" Content="$($T.updBtn)" MinWidth="92" VerticalAlignment="Center" Margin="12,0,0,0"/>
+          </Grid>
+          <ProgressBar x:Name="UpdProg" Visibility="Collapsed" IsIndeterminate="True" Height="3" Margin="12,0,12,10" BorderThickness="0" Background="#22FFFFFF" Foreground="#D97757"/>
+        </StackPanel>
       </Border>
       <StackPanel x:Name="List"/>
       <Button x:Name="AddBtn" Style="{StaticResource Ghost}" Margin="0,4,0,0" Padding="14,10" Content="$($T.add)"/>
@@ -878,42 +890,72 @@ function Start-UpdateCheck {
     } catch { Log "update check: $($_.Exception.Message)" }
 }
 
+# Atentie: PowerShell nu face diferenta intre litere mari si mici. O variabila locala $t ar ascunde textele din $T.
+function Show-UpdateBar($m) {
+    $script:UpdManifest = $m
+    $script:Window.FindName('UpdText').Text = ($T.updAvail -f $m.version)
+    $notes = if ($IsRo) { [string]$m.notes.ro } else { [string]$m.notes.en }
+    $nb = $script:Window.FindName('UpdNotes')
+    $nb.Text = $notes
+    if (-not $notes) { $nb.Visibility = 'Collapsed' }
+    $script:Window.FindName('UpdBtn').Content = $T.updBtn
+    $script:Window.FindName('UpdBar').Visibility = 'Visible'
+}
+
 function Complete-UpdateCheck {
     $script:UpdTicks++
-    $t = $script:UpdTasks
-    if (-not ($t[0].IsCompleted -and $t[1].IsCompleted)) {
+    $dl = $script:UpdTasks
+    if (-not ($dl[0].IsCompleted -and $dl[1].IsCompleted)) {
         if ($script:UpdTicks -gt 40) { $script:UpdTimer.Stop(); Log 'update check: timeout' }
         return
     }
     $script:UpdTimer.Stop()
     try {
-        if ($t[0].IsFaulted -or $t[1].IsFaulted) { Log 'update check: download failed'; return }
-        $data = [byte[]]$t[0].Result
-        $m = Read-SignedManifest $data ([string]$t[1].Result)
-        if (-not $m) { return }
-        $script:UpdManifest = $m
-        $script:Window.FindName('UpdText').Text = ($T.updAvail -f $m.version)
-        $notes = if ($IsRo) { $m.notes.ro } else { $m.notes.en }
-        $nb = $script:Window.FindName('UpdNotes')
-        $nb.Text = [string]$notes
-        if (-not $notes) { $nb.Visibility = 'Collapsed' }
-        $btn = $script:Window.FindName('UpdBtn')
-        $btn.Content = $T.updBtn
-        $script:Window.FindName('UpdBar').Visibility = 'Visible'
+        if ($dl[0].IsFaulted -or $dl[1].IsFaulted) { Log 'update check: download failed'; return }
+        $m = Read-SignedManifest ([byte[]]$dl[0].Result) ([string]$dl[1].Result)
+        if ($m) { Show-UpdateBar $m }
     } catch { Log "update check: $($_.Exception.Message)" }
 }
 
-function Install-Update {
+function Set-UpdateBusy([bool]$busy) {
     $btn = $script:Window.FindName('UpdBtn')
-    $btn.IsEnabled = $false
-    $btn.Content = $T.updating
-    $script:Window.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
+    $btn.IsEnabled = -not $busy
+    $btn.Content = if ($busy) { $T.updating } else { $T.updBtn }
+    $script:Window.FindName('UpdProg').Visibility = if ($busy) { 'Visible' } else { 'Collapsed' }
+}
+
+function Stop-Update([string]$reason) {
+    Log "update failed: $reason"
+    Set-UpdateBusy $false
+    $script:Window.FindName('UpdText').Text = ($T.updFail -f $reason)
+}
+
+function Install-Update {
+    Set-UpdateBusy $true
     try {
         $f = $script:UpdManifest.files.windows
         if ($f.file -notmatch '^[A-Za-z0-9._-]+$') { throw 'invalid file name' }
-        $wc = New-Object System.Net.WebClient
-        $bytes = $wc.DownloadData($UpdateBase + $f.file + '?t=' + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds())
-        if ((Get-Sha256Hex $bytes) -ne ([string]$f.sha256).ToLower()) { throw 'SHA-256 mismatch' }
+        $script:InstDl = (New-Object System.Net.WebClient).DownloadDataTaskAsync($UpdateBase + $f.file + '?t=' + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds())
+        $script:InstTicks = 0
+        $script:InstTimer = New-Object System.Windows.Threading.DispatcherTimer
+        $script:InstTimer.Interval = [TimeSpan]::FromMilliseconds(200)
+        $script:InstTimer.Add_Tick({ Complete-Install })
+        $script:InstTimer.Start()
+    } catch { Stop-Update $_.Exception.Message }
+}
+
+function Complete-Install {
+    $script:InstTicks++
+    $dl = $script:InstDl
+    if (-not $dl.IsCompleted) {
+        if ($script:InstTicks -gt 300) { $script:InstTimer.Stop(); Stop-Update 'timeout' }
+        return
+    }
+    $script:InstTimer.Stop()
+    try {
+        if ($dl.IsFaulted) { throw $dl.Exception.GetBaseException().Message }
+        $bytes = [byte[]]$dl.Result
+        if ((Get-Sha256Hex $bytes) -ne ([string]$script:UpdManifest.files.windows.sha256).ToLower()) { throw 'SHA-256 mismatch' }
         $target = $PSCommandPath
         $tmp = "$target.new"
         [IO.File]::WriteAllBytes($tmp, $bytes)
@@ -922,12 +964,7 @@ function Install-Update {
         Log "updated to $($script:UpdManifest.version)"
         Start-Process -FilePath $PsExe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$target`"" -WorkingDirectory $Here
         $script:Window.Close()
-    } catch {
-        Log "update failed: $($_.Exception.Message)"
-        $script:Window.FindName('UpdText').Text = ($T.updFail -f $_.Exception.Message)
-        $btn.Content = $T.updBtn
-        $btn.IsEnabled = $true
-    }
+    } catch { Stop-Update $_.Exception.Message }
 }
 
 $Window.FindName('UpdBtn').Add_Click({ Install-Update })

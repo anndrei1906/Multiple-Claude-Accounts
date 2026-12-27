@@ -1,26 +1,26 @@
 {
   "app": "claude-accounts",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "date": "2026-12-27",
   "notes": {
-    "ro": "Terminalul nu mai îngheață la click.",
-    "en": "The terminal no longer freezes when you click in it."
+    "ro": "Bară de actualizare nouă, cu textele la locul lor.",
+    "en": "New update bar, with its text back in place."
   },
   "files": {
     "windows": {
       "file": "switcher.ps1",
-      "sha256": "2ae266fe6adc434b8a7f62b90af027d9f713c1f8e5652260f00f0e99c61c8b96",
-      "size": 62534
+      "sha256": "880bc7cc1c0436d29ed20060a3e4ce8efa1a91d03b40a91b33c28b441e7c1fb7",
+      "size": 64334
     },
     "maclinux": {
       "file": "claude_accounts.py",
-      "sha256": "0f15626455fb85c60c1eb614ef58a7d1ac870d5a080b8f7cc9ba174e648701a3",
-      "size": 44349
+      "sha256": "0a0e1dc627b5c8ecc58b3ef8daf0c4509f815d110c8ae065651e0b4254c66407",
+      "size": 44901
     },
     "zip": {
       "file": "VAL-Accounts.zip",
-      "sha256": "570c6c7725f71fb68a7fc17a90cc8ada7d8c2b7735dec585c54ed558844912e5",
-      "size": 473470
+      "sha256": "6c9a8aa953ffe8c2cb15cfa9568c50acf0c52ffc436c11593240ab26e8a9d7cd",
+      "size": 474046
     }
   }
 }

@@ -33,7 +33,7 @@ except ImportError:  # pragma: no cover
     sys.exit(1)
 
 # ---------------------------------------------------------------- version and signed updates
-APP_VERSION = "1.5.1"
+APP_VERSION = "1.5.2"
 UPDATE_BASE = "https://raw.githubusercontent.com/anndrei1906/Multiple-Claude-Accounts/main/release/"
 UPDATE_PUBKEY_N = "roHMf05on69Ufnb1/c/6dXUzrSFsHfcOQUKgP8KPKCOMaTwCfNSA7ace1X85BBh6X0RzEkF1c/fLV12lUy9hyKJttB1qmkCtmozRRgxkLcX5iqVx/piHzTEJiry6hNe+z7OqmKdw3ayiepAm/WKymmEZXYT7o3087A93BOpTsopVde+/gx6jy1Mn+Gvw0ed/6Zv2fMP7rbctfDRQXhczsmveNEuj/gQDb1x4z8IT5QwQub6FXV6BMcqRWtWJzKqE9Q2OtNQY+CB9Hnr+wuN++0ByihxvfVLy5u6iVhyL7QyQI75hObmWJLjFl3fJkV6ALGwBM1U2eTj+xMzJbboSOk5MIFnQ9M+9HjNcSuWWtroVXo7BzxJEBIi3ctZUgWzc6locGpLwtmY51ndTUy5hO4zj4xPthLb/Y6JKSMNol3k8iKFJ2qpABvQqOAB9bM3tMV5pdtSbCKHjhXorLcmw80DlMO04bDyF+0CRkWGMTyM5VpwdEF4YI6BXaL6um3TP"
 UPDATE_PUBKEY_E = "AQAB"
@@ -95,9 +95,9 @@ T = {
     "save": "Salvează" if RO else "Save",
     "no_claude": ("Nu am găsit aplicația Claude Desktop instalată." if RO
                   else "Claude Desktop does not seem to be installed."),
-    "upd_avail": "Versiune nouă disponibilă: %s" if RO else "New version available: %s",
+    "upd_avail": "Versiune nouă: %s" if RO else "New version: %s",
     "upd_btn": "Actualizează" if RO else "Update",
-    "updating": "Se actualizează..." if RO else "Updating...",
+    "updating": "Se instalează" if RO else "Installing",
     "upd_fail": "Actualizarea a eșuat: %s" if RO else "Update failed: %s",
     "no_code": ("Claude Code nu e instalat. Vezi: https://code.claude.com/docs/en/setup" if RO
                 else "Claude Code is not installed. See: https://code.claude.com/docs/en/setup"),
@@ -519,7 +519,7 @@ class App:
     CARD_H = 78
     GAP = 10
     ADD_H = 44
-    BAR_H = 58
+    BAR_H = 74
 
     def __init__(self):
         self.root = tk.Tk(className="claude-accounts")
@@ -661,15 +661,23 @@ class App:
     def _update_bar(self, y):
         cv, P, W = self.cv, self.PAD, self.W
         m = self.update
-        round_rect(cv, P, y, W - P, y + self.BAR_H, 10, fill="#382A23", outline=ACCENT, tags="ui")
+        round_rect(cv, P, y, W - P, y + self.BAR_H, 12, fill="#382A23", outline=blend(BG, ACCENT, 0.55), tags="ui")
+        cy = y + self.BAR_H / 2
+        ix = P + 34
+        cv.create_oval(ix - 20, cy - 20, ix + 20, cy + 20, fill=blend("#382A23", ACCENT, 0.25), outline="", tags="ui")
+        for pts in ((ix, cy - 8, ix, cy + 4), (ix - 5, cy - 1, ix, cy + 4, ix + 5, cy - 1), (ix - 7, cy + 9, ix + 7, cy + 9)):
+            cv.create_line(*pts, fill=LIGHT, width=2, capstyle="round", tags="ui")
+        bx2 = W - P - 12
+        bx1 = bx2 - max(96, tkfont.Font(font=self.f_btn).measure(T["upd_btn"]) + 26)
+        tx, room = P + 66, bx1 - 12 - (P + 66)
         notes = (m.get("notes") or {}).get("ro" if RO else "en") or ""
-        self.upd_text = cv.create_text(P + 14, y + (18 if notes else self.BAR_H / 2), text=T["upd_avail"] % m["version"],
-                                       fill=TEXT, font=(self.family, 12, "bold"), anchor="w", tags="ui",
-                                       width=W - 2 * P - 150)
+        small = (self.family, 10)
+        two = tkfont.Font(font=small).measure(notes) > room  # notes need a second line
+        self.upd_text = cv.create_text(tx, cy - (0 if not notes else 18 if two else 10), text=self.fit(T["upd_avail"] % m["version"], self.f_name, room),
+                                       fill=TEXT, font=self.f_name, anchor="w", tags="ui")
         if notes:
-            cv.create_text(P + 14, y + 39, text=notes[:80], fill=EMAIL, font=(self.family, 10), anchor="w",
-                           tags="ui", width=W - 2 * P - 150)
-        bx2, bx1, cy = W - P - 10, W - P - 130, y + self.BAR_H / 2
+            cv.create_text(tx, cy + (12 if two else 11), text=self.fit(notes, small, room * 1.8), fill=EMAIL, font=small,
+                           anchor="w", width=room, tags="ui")
         btag = "updbtn"
         b = round_rect(cv, bx1, cy - 16, bx2, cy + 16, 9, fill=ACCENT, outline="", tags=("ui", btag))
         self.upd_btn_text = cv.create_text((bx1 + bx2) / 2, cy, text=T["upd_btn"], fill="white", font=self.f_btn,

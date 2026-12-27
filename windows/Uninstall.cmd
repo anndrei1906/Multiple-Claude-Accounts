@@ -16,6 +16,7 @@ echo.
 choice /c YN /m "Also delete the extra Claude profiles and their sign-ins? / Stergi si profilurile suplimentare si login-urile lor?"
 if errorlevel 2 goto done
 for /d %%d in ("%APPDATA%\Claude-Cont*") do rmdir /s /q "%%d"
+for /d %%d in ("%USERPROFILE%\.claude-cont*") do rmdir /s /q "%%d"
 del /q "%APPDATA%\Claude-Accounts.json" "%APPDATA%\Claude-Conturi.json" 2>nul
 echo Profiles deleted. / Profilurile au fost sterse.
 :done

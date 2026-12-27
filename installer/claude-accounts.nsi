@@ -103,6 +103,19 @@ Section "Uninstall"
       Goto loop
     done:
     FindClose $1
+    ; Claude Code folders of the extra accounts (never the main .claude)
+    FindFirst $1 $2 "$PROFILE\.claude-cont*"
+    loop2:
+      StrCmp $2 "" done2
+      StrCpy $3 $2 "" 12
+      IntOp $4 $3 + 0
+      StrCmp $4 $3 0 next2
+      RMDir /r "$PROFILE\$2"
+      next2:
+      FindNext $1 $2
+      Goto loop2
+    done2:
+    FindClose $1
     Delete "$APPDATA\Claude-Accounts.json"
     Delete "$APPDATA\Claude-Conturi.json"
   keep:

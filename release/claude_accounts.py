@@ -9,7 +9,6 @@ Created by Virtuos Art Lab SRL.
 Unofficial tool, not affiliated with Anthropic. MIT License.
 """
 import base64
-import glob
 import hashlib
 import json
 import locale
@@ -17,6 +16,7 @@ import math
 import os
 import random
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -33,12 +33,13 @@ except ImportError:  # pragma: no cover
     sys.exit(1)
 
 # ---------------------------------------------------------------- version and signed updates
-APP_VERSION = "1.3.0"
+APP_VERSION = "1.4.0"
 UPDATE_BASE = "https://raw.githubusercontent.com/anndrei1906/Multiple-Claude-Accounts/main/release/"
 UPDATE_PUBKEY_N = "roHMf05on69Ufnb1/c/6dXUzrSFsHfcOQUKgP8KPKCOMaTwCfNSA7ace1X85BBh6X0RzEkF1c/fLV12lUy9hyKJttB1qmkCtmozRRgxkLcX5iqVx/piHzTEJiry6hNe+z7OqmKdw3ayiepAm/WKymmEZXYT7o3087A93BOpTsopVde+/gx6jy1Mn+Gvw0ed/6Zv2fMP7rbctfDRQXhczsmveNEuj/gQDb1x4z8IT5QwQub6FXV6BMcqRWtWJzKqE9Q2OtNQY+CB9Hnr+wuN++0ByihxvfVLy5u6iVhyL7QyQI75hObmWJLjFl3fJkV6ALGwBM1U2eTj+xMzJbboSOk5MIFnQ9M+9HjNcSuWWtroVXo7BzxJEBIi3ctZUgWzc6locGpLwtmY51ndTUy5hO4zj4xPthLb/Y6JKSMNol3k8iKFJ2qpABvQqOAB9bM3tMV5pdtSbCKHjhXorLcmw80DlMO04bDyF+0CRkWGMTyM5VpwdEF4YI6BXaL6um3TP"
 UPDATE_PUBKEY_E = "AQAB"
 
-BRAND_PNG = ("iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAMAAABhEH5lAAABgFBMVEX7/fyQxbD9/v6Mtam0yMOr1K226c3T6tPi7egCd1NptlORqKUSSkQGiEkqiHEyk3MCOy4IWE0DaVgCdzMyeWkqmlIpynFtto90xnqJqZSCwnSO47XJ2dLX6uLU9eQAFBAAKSUBRjAAXSgTyHEyY103hjMknTUxpV5Ri2VcnkldoE9Tu1JZ2JRmmnJ1o4qGnpyBypCourmw1cem4bHj8Nz///8AJB4AMB4Abi0MbmEAhy8FkkQvW1gkZDA2dTkiiFgqomFHbmtOfHVIhzxEhUNYrT1WrH5Yp5JVqqpSs3FWwFxdzXlH0n5hjG19kI5lsT98sHJv1Y1r3qWIvnqX36mqqqqqzp+qx6am1JO+8NXB4LEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwymQdAAAAgHRSTlP+/4L///////////7+/////////////v///////////v7//////////////////////////wP///////////////////////8D////////////////A///////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB2sr90AAAD3SURBVHheXZDVUsNQAETPjSdNmqSSpm7U3XAo7u7w/x/CNPAC+3jm7MzO8irxJ9IFknJXQMm+v+nkP9HySBArH1LYO+4wC0qlehBV1jyFbEPl6oV+XYuQ4qUodvmw0IKniBi0ayrG/P6L65sSeWBIIZmG0ELtzdD6wHLKWVLVmzpWDsJHIO6iOwetS8JTHbU3BlxzSsbZKWrNHHNrZRI3XQwnQyut89ztPKzQVkIgENtj1MbJfhtI+YkUGE4aMoPB7XA1vur7Mufmz+4ou55tK0XTFULIciw2AexK5Yh4wkxu1qob62UbpMloZBiy+JWyisTi/4WLb198GE7TNe2ZAAAAAElFTkSuQmCC")
+BRAND_PNG = ("iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAMAAAC6V+0/AAAC/VBMVEUAAAALQjwQh1IQl1FuulgNPjoRh2cLS0MOZU8Re2hIiEpqx2gMWU0Qd0YGfHoRhlUz2IZjpVILPToNVD4Temgzk2o3zIRYlU5WqlZNok97xlkNRDsPbWARdWUQiE0UlU0zakQyf1kyplguqlBazHVP14ZN5IwQaEIWh08YhFEZhWIZhGQWpFE0WFglWkA2bVs2dkQwhkku1YNSoU5UvFVT1YlC0INK04N/f39rrlN3ulZ0uVZpslVzt1ZyzG5mwWVn1nYLPTsLPjkRRj0ORD0NRDoMTzsZTEwRT0QPSEIXWT4ZWUwPWkAWYj0TYkQRYUESaFsUb2MXekYReEcQckEafG8VeGkXj1MVil4ehHAamFATl08TlVAfnU4A//8kSEgybUg8f0kie0Q2c0crjE82kVsilEw5kUsonk4ummQ/plEyoFAroE08tlU/v38yzH8rzH4szn8xzYA7z4UuzoA00YIw5o1VVVVFfkdCfEpMmUxalU1NlkpXnktNrVFKsFNfsFBasFBazXtfyW9YyHZfxm9MzHpY0XhL0odT7JFmmWZnpVBop1Fmu1VvtFt0tlR2v2Rsv2F1wWBpw2lhzoVm5oF//3+Rtm2A2mj//wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACg2a+DAAAA/3RSTlMA+/b894j7/fr9/fr89AaN+vzv+I0JLPsH8f6H/tayzL0LG/vv9v+RQ9AoT/8OSg6wvIoj/xJWmAJcMliQwwyJ/mzdOmi/2Qp3g00Uh88aWaR7NofKJ2E3aRk5QIKsAQeJJmH/HQ54n6whSGbG/wRC0/Rdt8dv/wOH/wqHocaBN7jKHzBUkKb7YokFNsQPZ6YcwTJjFf8CB/8BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACOdFLWAAABbUlEQVR4nD3K05YkQQAA0cjMclUX2px2j23P2rZt27atv90z+7DxeE+g60ug7/DtezMfef5mjPTQ0CV0Uyyj75iT0SbnGq0x//LNK2lWLRUr/jDgRO+Z//GSG2F4FVguEms54kTvPrvu09EwvD4BHFqZ2PCW+w/49Hue8VaYJs1GNlmxowwPT+W1uWevWuNcvEY72e2y8y48zk/zZaHxnddNYlvpkOokZ0eeMJ13vzHabCLboE2p2vkLj35p+dksLxYaSNnBLqXKPad5qGlTfHVdF2l0Tiyuqlarj8zwc1bTNGzb6KZLqv0cqOeyTGpRFGHbdqlKIFP7VP0cH3K5TCaDVSzaO+nq9ss95ax/Kuc4zh08z7JKKdit1F6ODw4OVCoVTNPzilv8PYYK+J8QpmltJmnIM6kTqWq1v7+3l3hcmN66HbYhpYzFrIQQ8ThCCHP1wZJh/NNFFAJdL6y55SeTySAItrWvLxR0Xf8LQ/s7r9aNCn8AAAAASUVORK5CYII=")
+ICON_PNG = ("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")
 
 IS_MAC = sys.platform == "darwin"
 HOME = os.path.expanduser("~")
@@ -98,6 +99,8 @@ T = {
     "upd_btn": "Actualizează" if RO else "Update",
     "updating": "Se actualizează..." if RO else "Updating...",
     "upd_fail": "Actualizarea a eșuat: %s" if RO else "Update failed: %s",
+    "no_code": ("Claude Code nu e instalat. Vezi: https://code.claude.com/docs/en/setup" if RO
+                else "Claude Code is not installed. See: https://code.claude.com/docs/en/setup"),
     "made_by": "Creat de Virtuos Art Lab" if RO else "Created by Virtuos Art Lab",
     "notify": "Anunță-mă când apare o versiune nouă" if RO else "Notify me about new versions",
     "toast": ("Deschide Conturi Claude pentru a actualiza." if RO else "Open Claude Accounts to update."),
@@ -437,6 +440,39 @@ def disable_notifications():
     _quiet("systemctl", "--user", "daemon-reload")
 
 
+# ---------------------------------------------------------------- Claude Code in a terminal
+def code_dir(pid):
+    return os.path.join(HOME, ".claude-" + pid.lower())
+
+
+def terminal_script(pid):
+    """Shell line that starts Claude Code with this account's own sign-in.
+    CLAUDE_CONFIG_DIR is the way Anthropic documents for parallel accounts; the main account uses ~/.claude."""
+    env = "" if pid == "Main" else "export CLAUDE_CONFIG_DIR=%s; " % shlex.quote(code_dir(pid))
+    return ('export PATH="$HOME/.local/bin:$PATH"; ' + env +
+            "if command -v claude >/dev/null 2>&1; then claude; else echo %s; fi" % shlex.quote(T["no_code"]))
+
+
+def open_terminal(pid):
+    if pid != "Main":
+        os.makedirs(code_dir(pid), exist_ok=True)
+    line = terminal_script(pid)
+    if IS_MAC:
+        cmd = ["osascript", "-e", "on run argv", "-e", 'tell application "Terminal"', "-e", "activate",
+               "-e", "do script (item 1 of argv)", "-e", "end tell", "-e", "end run", line]
+    else:
+        shell = ["bash", "-ic", line + "; exec bash"]
+        for name, sep in (("gnome-terminal", ["--"]), ("konsole", ["-e"]), ("xfce4-terminal", ["-x"]),
+                          ("kitty", []), ("alacritty", ["-e"]), ("x-terminal-emulator", ["-e"]), ("xterm", ["-e"])):
+            if shutil.which(name):
+                cmd = [name] + sep + shell
+                break
+        else:
+            return False
+    subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=HOME, start_new_session=True)
+    return True
+
+
 # ---------------------------------------------------------------- data
 def load_accounts():
     try:
@@ -477,7 +513,7 @@ class Particle:
 
 
 class App:
-    W = 420
+    W = 456
     PAD = 18
     HEAD = 70
     CARD_H = 78
@@ -508,6 +544,9 @@ class App:
         self.build()
         self._init_fx()
         self.root.bind("<Escape>", lambda e: self.root.destroy())
+        for n in range(1, 10):  # 1-9 open an account, Ctrl+1-9 open it in a terminal
+            self.root.bind("<Key-%d>" % n, lambda e, k=n: self._key(k, False))
+            self.root.bind("<Control-Key-%d>" % n, lambda e, k=n: self._key(k, True))
         self.root.after(33, self.animate)
         self.root.after(3000, self.refresh_loop)
         threading.Thread(target=lambda: setattr(self, "_upd_result", ("done", check_update())), daemon=True).start()
@@ -516,18 +555,26 @@ class App:
             self.root.after(1500, lambda: self._set_notify(True))
 
     def _set_icon(self):
-        if IS_MAC:
-            return
-        cands = sorted(glob.glob("/usr/share/icons/hicolor/*/apps/claude*.png"),
-                       key=lambda p: int(re.search(r"/(\d+)x\d+/", p).group(1)) if re.search(r"/(\d+)x\d+/", p) else 0)
-        cands += glob.glob("/usr/share/pixmaps/claude*.png")
-        for p in reversed(cands):
-            try:
-                self._icon = tk.PhotoImage(file=p)
-                self.root.iconphoto(True, self._icon)
-                return
-            except Exception:
-                continue
+        try:
+            self._icon = tk.PhotoImage(data=ICON_PNG)
+            self.root.iconphoto(True, self._icon)
+        except tk.TclError:
+            pass
+
+    def _key(self, n, terminal):
+        if self.root.focus_get() is not None and self.root.focus_get().winfo_toplevel() is not self.root:
+            return  # typing in a dialog
+        ids = list_profiles()
+        if n <= len(ids):
+            (open_terminal if terminal else self.open)(ids[n - 1])
+
+    def fit(self, text, font, width):
+        f = tkfont.Font(font=font)
+        if f.measure(text) <= width:
+            return text
+        while text and f.measure(text + "...") > width:
+            text = text[:-1]
+        return text + "..."
 
     def acc(self, pid):
         return self.accounts.setdefault(pid, {"name": "", "email": "", "uuid": ""})
@@ -656,7 +703,8 @@ class App:
         cv.create_oval(cx - 20, cy - 20, cx + 20, cy + 20, fill=PALETTE[i % len(PALETTE)], outline="", tags=("ui", tag))
         cv.create_text(cx, cy, text=name[:1].upper(), fill="white", font=(self.family, 15, "bold"), tags=("ui", tag))
         tx = P + 66
-        cv.create_text(tx, y + 14, text=name, fill=TEXT, font=self.f_name, anchor="nw", tags=("ui", tag))
+        cv.create_text(tx, y + 14, text=self.fit(name, self.f_name, W - P - 186 - tx), fill=TEXT, font=self.f_name, anchor="nw",
+                       tags=("ui", tag))
         em = cv.create_text(tx, y + 35, text="", fill=EMAIL, font=self.f_small, anchor="nw", tags=("ui", tag))
         dot = cv.create_oval(tx, y + 58, tx + 7, y + 65, fill=GREY, outline="", tags=("ui", tag))
         st = cv.create_text(tx + 13, y + 61, text="", fill=MUTED, font=(self.family, 10), anchor="w", tags=("ui", tag))
@@ -670,17 +718,24 @@ class App:
         ex = bx1 - 22
         cv.create_text(ex, cy, text="✎", fill=MUTED, font=(self.family, 15), tags=("ui", etag))
 
+        # terminal (Claude Code)
+        ttag, tm = "tm_" + pid, ex - 34
+        round_rect(cv, tm - 11, cy - 9, tm + 11, cy + 9, 4, fill=CARD, outline=MUTED, tags=("ui", ttag))
+        cv.create_line(tm - 6, cy - 4, tm - 2, cy, tm - 6, cy + 4, fill=MUTED, width=1.5, tags=("ui", ttag))
+        cv.create_line(tm + 1, cy + 4, tm + 6, cy + 4, fill=MUTED, width=1.5, tags=("ui", ttag))
+
         def hover(on):
             cv.itemconfig(bg, fill=CARD_HOV if on else CARD)
             cv.configure(cursor="hand2" if on else "")
 
-        for t_ in (tag, btag, etag):
+        for t_ in (tag, btag, etag, ttag):
             cv.tag_bind(t_, "<Enter>", lambda e: hover(True))
             cv.tag_bind(t_, "<Leave>", lambda e: hover(False))
         cv.tag_bind(btag, "<Enter>", lambda e: (hover(True), cv.itemconfig(gob, fill=ACCENT_HOV)), add="+")
         cv.tag_bind(btag, "<Leave>", lambda e: cv.itemconfig(gob, fill=ACCENT), add="+")
         cv.tag_bind(tag, "<ButtonRelease-1>", lambda e: self.open(pid))
         cv.tag_bind(btag, "<ButtonRelease-1>", lambda e: self.open(pid))
+        cv.tag_bind(ttag, "<ButtonRelease-1>", lambda e: open_terminal(pid))
         cv.tag_bind(etag, "<ButtonRelease-1>", lambda e: self.edit(pid, T["edit"]))
         self.cards[pid] = {"em": em, "dot": dot, "st": st, "go": got}
 
@@ -704,9 +759,9 @@ class App:
                 a["uuid"] = cur
                 changed = True
             if a["uuid"] and cur and a["uuid"] != cur:
-                self.cv.itemconfig(c["em"], text="%s  ·  %s" % (a["email"], T["other"]), fill=AMBER, font=self.f_small)
+                self.cv.itemconfig(c["em"], text=self.fit("%s  ·  %s" % (a["email"], T["other"]), self.f_small, 172), fill=AMBER, font=self.f_small)
             else:
-                self.cv.itemconfig(c["em"], text=a["email"], fill=EMAIL, font=self.f_small)
+                self.cv.itemconfig(c["em"], text=self.fit(a["email"], self.f_small, 172), fill=EMAIL, font=self.f_small)
         if changed:
             save_accounts(self.accounts)
 

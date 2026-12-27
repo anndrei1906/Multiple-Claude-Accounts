@@ -4,7 +4,7 @@ param([switch]$CheckUpdate)   # -CheckUpdate: verificare in fundal, fara fereast
 $ErrorActionPreference = 'Stop'
 
 # ---------- Versiune si actualizari semnate ----------
-$AppVersion = '1.3.0'
+$AppVersion = '1.4.0'
 $UpdateBase      = 'https://raw.githubusercontent.com/anndrei1906/Multiple-Claude-Accounts/main/release/'
 $UPDATE_PUBKEY_N = 'roHMf05on69Ufnb1/c/6dXUzrSFsHfcOQUKgP8KPKCOMaTwCfNSA7ace1X85BBh6X0RzEkF1c/fLV12lUy9hyKJttB1qmkCtmozRRgxkLcX5iqVx/piHzTEJiry6hNe+z7OqmKdw3ayiepAm/WKymmEZXYT7o3087A93BOpTsopVde+/gx6jy1Mn+Gvw0ed/6Zv2fMP7rbctfDRQXhczsmveNEuj/gQDb1x4z8IT5QwQub6FXV6BMcqRWtWJzKqE9Q2OtNQY+CB9Hnr+wuN++0ByihxvfVLy5u6iVhyL7QyQI75hObmWJLjFl3fJkV6ALGwBM1U2eTj+xMzJbboSOk5MIFnQ9M+9HjNcSuWWtroVXo7BzxJEBIi3ctZUgWzc6locGpLwtmY51ndTUy5hO4zj4xPthLb/Y6JKSMNol3k8iKFJ2qpABvQqOAB9bM3tMV5pdtSbCKHjhXorLcmw80DlMO04bDyF+0CRkWGMTyM5VpwdEF4YI6BXaL6um3TP'
 $UPDATE_PUBKEY_E = 'AQAB'
@@ -26,7 +26,8 @@ $T = if ($IsRo) { @{
     cancel='Anulează'; save='Salvează'; desc='Comută între conturile Claude'; err='A apărut o eroare'; details='Detalii'
     noClaude='Nu am găsit aplicația Claude Desktop instalată.'
     updAvail='Versiune nouă disponibilă: {0}'; updBtn='Actualizează'; updating='Se actualizează...'; updFail='Actualizarea a eșuat: {0}'
-    madeBy='Creat de Virtuos Art Lab'
+    madeBy='Creat de Virtuos Art Lab'; termTip='Deschide Claude Code în terminal, cu acest cont'
+    noCode="Claude Code nu este instalat pe acest calculator.`n`nDeschid pagina oficială de instalare?"
     notifyLbl='Anunță-mă când apare o versiune nouă'; notifyTip='Verifică o dată pe zi în fundal, printr-o sarcină programată Windows'
     toastBody='Click pentru a deschide panoul și a actualiza.'; onTitle='Notificările sunt active'; onBody='Vei fi anunțat aici când apare o versiune nouă. Le poți opri din panou.'
 } } else { @{
@@ -38,7 +39,8 @@ $T = if ($IsRo) { @{
     cancel='Cancel'; save='Save'; desc='Switch between your Claude accounts'; err='An error occurred'; details='Details'
     noClaude='Claude Desktop does not seem to be installed.'
     updAvail='New version available: {0}'; updBtn='Update'; updating='Updating...'; updFail='Update failed: {0}'
-    madeBy='Created by Virtuos Art Lab'
+    madeBy='Created by Virtuos Art Lab'; termTip='Open Claude Code in a terminal with this account'
+    noCode="Claude Code is not installed on this computer.`n`nOpen the official install page?"
     notifyLbl='Notify me about new versions'; notifyTip='Checks once a day in the background, using a Windows scheduled task'
     toastBody='Click to open the panel and update.'; onTitle='Notifications are on'; onBody='You will be told here when a new version is available. You can turn this off in the panel.'
 } }
@@ -115,7 +117,7 @@ function Enable-UpdateNotifications {
     $k = "$ClassesKey\AppUserModelId\$AppUserModelId"
     New-Item -Path $k -Force | Out-Null
     Set-ItemProperty -Path $k -Name 'DisplayName' -Value $T.appName
-    $ico = Join-Path $InstallDir 'claude.ico'
+    $ico = Join-Path $InstallDir 'app.ico'
     if (Test-Path $ico) { Set-ItemProperty -Path $k -Name 'IconUri' -Value $ico }
     # Click pe notificare: deschide panoul. Comanda nu preia nimic din adresa (fara %1), deci un site nu poate trimite argumente.
     $u = "$ClassesKey\claude-accounts"
@@ -369,8 +371,6 @@ if ($Here.TrimEnd('\') -ne $InstallDir.TrimEnd('\')) {
     New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
     Copy-Item -Path $PSCommandPath -Destination (Join-Path $InstallDir 'switcher.ps1') -Force
     Unblock-File -Path (Join-Path $InstallDir 'switcher.ps1') -ErrorAction SilentlyContinue
-    $oldIco = Join-Path $Here 'claude.ico'
-    if (Test-Path $oldIco) { Copy-Item $oldIco (Join-Path $InstallDir 'claude.ico') -Force }
     $desk = [Environment]::GetFolderPath('Desktop')
     $progs = [Environment]::GetFolderPath('Programs')
     foreach ($p in @((Join-Path $desk 'Conturi Claude.lnk'), (Join-Path $progs 'Conturi Claude.lnk'), (Join-Path $progs 'Claude Accounts.lnk'), (Join-Path $desk 'Claude - Conturi.bat'))) {
@@ -390,12 +390,13 @@ if ($Here.TrimEnd('\') -ne $InstallDir.TrimEnd('\')) {
 
 [void][ClaudeSwitch.Native]::SetCurrentProcessExplicitAppUserModelID($AppUserModelId)
 
-$IconPath = Join-Path $Here 'claude.ico'
+$IconPath = Join-Path $Here 'app.ico'
+$IconB64  = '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obdqWXVo4fAqOeywF5r7tlWNypaVIhexuXN7jVNdQHyyNraQfzM+deKgccpi9lNzaGvQvmDER7eGN5x3NGECof1Q8BEfj2w+ABjedxjLHwP3OXJyRI/HtjcAJPM5NW/WSqyv0haSIGyZ8/dOnJcf0e/pYBoIPqIimBan+uASSPtJkvRTujMgdIPTlwBA3WvmPF5089W6jJt1r/v3Lxko9UbWGowvdYYiz+lVxSnXfZ0N9lW1wa742aeDf9bkuvTpYBhGz2+cwMHHSXX8A/ijKD5MdNn9AAAAAElFTkSuQmCCiVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAABgFBMVEUmJiQAAADYdlb19e9pmtcoKCMaGhobISDje1rTbk1uouMjIRxMNy4hHRfntqOuxuIaGhcmJiQzMzWxZUvs6+cmJiQ2Q1FtRjgnJyTdiWx0otvx4tiRVkLkqJInJyYmJiQmJiQ/Pz9NaoxFWXEyO0Tu1cldhLWQtN1Xe6fN2ufhnITrx7coKBRVVVWiXkdijMHafmA8TWFHR0Xe5eo2NgA+UGVTc5pektRnZmOATj270upVVQBbW1hIYH5gir6bm5eWueOnp6Pfk3rgln0mJh5/fwCEg36FrNy1tLDHxsLb2tblsJwAAFUYHyAfIB9AQD1/f39idImHUj+iop6/wLzJxLvogF4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA6P1leAAAAgHRSTlP+AP///ysS/////////////83///+v//9K//////8PcY8E/////////////w8D////////BP///////wP//////////yEC////////A////wL///////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFOMl+MAAAeKSURBVHhe7VtZl9o2GBWyGRtsM2DAwLAGmH0yW5JJZrI0S9s0Tfft//+UHkm2JX2SbNOC3Z6T+8SDD7q636oN1SoGqnh8M4Efnm6V2iPTv+kViD+/uNjbBmZscD0Hkwnqw0W/g7aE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'
 try {
-    if (-not (Test-Path $IconPath)) {
-        $i = [System.Drawing.Icon]::ExtractAssociatedIcon($ClaudeExe)
-        $fs = [IO.File]::Create($IconPath); $i.Save($fs); $fs.Close()
-    }
+    if (-not (Test-Path $IconPath)) { [IO.File]::WriteAllBytes($IconPath, [Convert]::FromBase64String($IconB64)) }
+    # Versiunile vechi foloseau iconita Claude; o inlocuim si pentru scurtaturile deja fixate pe taskbar
+    $oldIcon = Join-Path $Here 'claude.ico'
+    if (Test-Path $oldIcon) { Copy-Item $IconPath $oldIcon -Force }
 } catch { Log "icon: $($_.Exception.Message)" }
 
 try {
@@ -513,6 +514,37 @@ function Open-Account([string]$id) {
     }
 }
 
+# ---------- Claude Code in terminal, cu login separat pentru fiecare cont ----------
+function Find-ClaudeCode {
+    foreach ($c in @(Get-Command 'claude' -All -CommandType Application -ErrorAction SilentlyContinue)) {
+        # .exe sau .cmd; sarim peste aplicatia Desktop, care se numeste tot claude.exe
+        if ($c.Source -match '\.(exe|cmd)$' -and $c.Source -notmatch '\\(AnthropicClaude|WindowsApps)\\') { return $c.Source }
+    }
+    foreach ($p in @("$env:USERPROFILE\.local\bin\claude.exe", "$env:APPDATA\npm\claude.cmd")) { if (Test-Path $p) { return $p } }
+    return $null
+}
+function Get-CodeDir([string]$id) { Join-Path $env:USERPROFILE ('.claude-' + $id.ToLower()) }
+
+function Open-Terminal([string]$id) {
+    $exe = Find-ClaudeCode
+    if (-not $exe) {
+        if ([System.Windows.MessageBox]::Show($script:Window, $T.noCode, $T.appName, 'YesNo', 'Information') -eq 'Yes') { Start-Process 'https://code.claude.com/docs/en/setup' }
+        return
+    }
+    $title = ((Get-DisplayName $id) -replace '[^\p{L}\p{Nd} ._-]', '').Trim()
+    # CLAUDE_CONFIG_DIR e metoda documentata de Anthropic pentru conturi paralele. Contul principal foloseste ~/.claude.
+    $prev = $env:CLAUDE_CONFIG_DIR
+    try {
+        if ($id -ne 'Main') {
+            $dir = Get-CodeDir $id
+            New-Item -ItemType Directory -Force -Path $dir | Out-Null
+            $env:CLAUDE_CONFIG_DIR = $dir
+        }
+        Start-Process -FilePath "$env:WINDIR\System32\cmd.exe" -ArgumentList "/k `"title $title - Claude Code & `"$exe`"`"" -WorkingDirectory $env:USERPROFILE
+    } catch { Log "terminal: $($_.Exception.Message)" }
+    finally { $env:CLAUDE_CONFIG_DIR = $prev }
+}
+
 # ---------- Interfata ----------
 $Styles = @'
 <Window.Resources>
@@ -556,7 +588,7 @@ $Styles = @'
 $NS = 'xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"'
 
 $MainXaml = @"
-<Window $NS Title="$($T.appName)" Width="420" SizeToContent="Height" WindowStyle="None" AllowsTransparency="True"
+<Window $NS Title="$($T.appName)" Width="456" SizeToContent="Height" WindowStyle="None" AllowsTransparency="True"
         Background="Transparent" ResizeMode="NoResize" WindowStartupLocation="CenterScreen" FontFamily="Segoe UI">
 $Styles
   <Grid Margin="14">
@@ -591,7 +623,7 @@ $Styles
         <TextBlock Text="v$AppVersion" Foreground="#6B6A66" FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Center"/>
       </Grid>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
-        <Image x:Name="Brand" Width="18" Height="18" Margin="0,0,7,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+        <Image x:Name="Brand" Width="20" Height="20" Margin="0,0,7,0" RenderOptions.BitmapScalingMode="HighQuality"/>
         <TextBlock Text="$($T.madeBy)" Foreground="#9C9A92" FontSize="11" VerticalAlignment="Center"/>
       </StackPanel>
     </StackPanel>
@@ -605,7 +637,7 @@ $CardXaml = @"
 <Border $NS Background="#C42C2B29" BorderBrush="#33FFFFFF" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,8" Cursor="Hand">
   <Grid>
     <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
+      <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
     </Grid.ColumnDefinitions>
     <Grid Width="40" Height="40" Margin="0,0,12,0">
       <Ellipse x:Name="Av"/>
@@ -619,8 +651,9 @@ $CardXaml = @"
         <TextBlock x:Name="St" Foreground="#9C9A92" FontSize="12"/>
       </StackPanel>
     </StackPanel>
-    <Button x:Name="Ren" Grid.Column="2" Style="{DynamicResource Icon}" Content="&#xE70F;" VerticalAlignment="Center" Margin="4,0"/>
-    <Button x:Name="Go" Grid.Column="3" Style="{DynamicResource Accent}" VerticalAlignment="Center" MinWidth="92"/>
+    <Button x:Name="Term" Grid.Column="2" Style="{DynamicResource Icon}" Content="&#xE756;" FontSize="14" VerticalAlignment="Center" Margin="4,0,0,0"/>
+    <Button x:Name="Ren" Grid.Column="3" Style="{DynamicResource Icon}" Content="&#xE70F;" VerticalAlignment="Center" Margin="0,0,4,0"/>
+    <Button x:Name="Go" Grid.Column="4" Style="{DynamicResource Accent}" VerticalAlignment="Center" MinWidth="92"/>
   </Grid>
 </Border>
 "@
@@ -657,7 +690,7 @@ $CardHov = $bc.ConvertFromString('#E03A3936')
 
 $script:Window = [Windows.Markup.XamlReader]::Parse($MainXaml)
 try { if (Test-Path $IconPath) { $script:Window.Icon = [System.Windows.Media.Imaging.BitmapFrame]::Create([Uri]$IconPath) } } catch {}
-$BrandPng = 'iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAABgFBMVEX8/fwNhlAHOzdtt1MRlU0QeGYKRToKeUvP5tQMZlTZ5+MNV0tUl0sQSkNKh0xlp1NoxWxTynH///9O1IkAAAA0pUw30YTM2NULWDsTg2RPqUvl6+g0dUgozXuu2LMnh3BCeU3+/v4JaDsriVJtu2cgTUpZs1K018kIhz0kVk8vzoFL0H2Sya78/Pz+/v7+/f4raUYtlWtruJFn1YyHxHHY9OMRbWEKdjmPyo+26s3T8d0cynclnko20HxMm22R04+O4rBIqW5umIdmwF0FkT5Nj4VQnI5hm1R1opZt3aKQu4ypvLmo1ZkALisiWz0pYzlDamZReWlatoFqq2t4tKl5w5p84K6Ep5qHunWkyrSy577B37fD4Lg9ZWEwcjc6gTohmz84pGlCkj1Ss3xVwl9ihoBinHuTqaaEvq2e1a2e6cOmz8fAzcvh7t7i8NsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAhrpfNAAAAgHRSTlP+//////////7//v////////8B/wD///7////+//////+X/////v////7///8tfNn////////////////////////////////////////////////////////////+//////////////////////8AAAAAAAAAAAAAAAAAAAAAAM583joAAAQPSURBVHhelZZXd9s4EIUvCIqgJFIkJZEWaUlWs6zi3h3bcY0Tp9fNZrO99///uGcGkK2cdU7i+ySA8+HODACRqJbL1aX2Cj6plfYSxaJcri5/MthouVouo1xtf2480C6XUV3GLElT179u1nIVS8A3lu9bzzni9Gm9VSp5QSBlE8BGpVK5BLA1GiVJowJgCW3g0RPLsp48IsB9ulpvlTwvCHoAmlE0PtwCcLnfaDQadygpUH+eW5ZlDdniwTNyuB8EXwOIoqhxDGBvf9QY7X9Bz3U7/7Ysy7F+4yLqdQa+BHAURRGlgUpjNGok01W9sBzHKvLMw2+phswF7oRhFH0F4M9G0hjt700DM5bjONZbniqVPM9jg7Mw2qCZJElG+2x1rV+IKHJv333neZ4LuDIMIxfA8WGSJFzxlAqO49ScU57xPO8hgE0Znh1RSxOK54qnderUarUOLYjmj9k/ZCDPzmjZjcNKkuiEpl1mi7VavvMrzwfaQMrH1NKoUqkc6opNHbMFGryt5Ttqhy3cWeC9lFLSIIzGlTHXjmPT2Rmder2j1M7dSZoUT4ej+XMUjce029gyiaGQ53UXO0qJnQVNNDMpN9kgDMOIdhu4PDQpFTp63e6OEgNj0e9LScscSSL48d64MgFUZ4ZX3RFCDCgP7Mb9jAxcKWXYp90GNqYAk/rJQAhxQNnGcZZRD6lVcldXHI31vgMFJRSnvjcQwh4sAusHcUxhTYrn1LAVRdEVIIRaY/RE2LZtw7XjOKMxx9Nm0MkNw0gXg4IQQnHqLgGDNy/t2P6DKskmmwG3T8VPAUJbrLOFbdsnhGfUK7pIQCh7vV5vGlCLxkwDVFMvzvp93gw8JquepGtrUhJibtriJ6r4IM4yukjAv1yMvALSNM2l6ncmbLagsPgg1r0CNgOtiUOOlfKzRSFs8YZ+nMemV3ifGeCVSUkD6jUP14SwKU/bPoi/594hyILAIwUfALkcH/N3QlD9L89Nr4BdDvZKpdL9D4H8A21BHV64KgWuiSYZYDuf397ezuVy3JIFaumasO3zdX7+qkuLl1qtVn0C5LW28xd6BSqdzwipOeh26/V6fXV19VnLOBSLxaImzPVBKmw+hQDuds36rVb9xRSgmXt6Zl0JW/wwsfufCr5P8UywhStIXNCNKvgsJviAXKhUCF3xRwDHcTRRJOAvlabm9H4EcOiPVRN0uedyaarW3YlmpmSKduj14Ph+0aeiX6s0TbkKoZTqdGo1+mdn+QbgARMFgE+WAYRS+XztmmBgBS7zjuNbdDYu8teA0oAzsfApvI0Z7efwW26B4nNKqRsyIqCNJRTm/fn5+eHQp/fovdycUZfER2I4HM6T/CG9dj//w4G0XL39p8OtP05u+/nzH2rIcR71u9rjAAAAAElFTkSuQmCC'
+$BrandPng = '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'
 try {
     $bi = New-Object System.Windows.Media.Imaging.BitmapImage
     $bi.BeginInit()
@@ -746,10 +779,12 @@ function Build-List {
         $card.FindName('Nm').Text  = $name
         $card.FindName('Ini').Text = $name.Substring(0, 1).ToUpper()
         $card.FindName('Av').Fill  = $bc.ConvertFromString($Palette[$i % $Palette.Count])
-        $card.ToolTip = $T.cardTip
+        $card.ToolTip = if ($i -lt 9) { "$($T.cardTip) ($($i + 1))" } else { $T.cardTip }
         $card.Tag = $id
         $go  = $card.FindName('Go');  $go.Tag  = $id
         $ren = $card.FindName('Ren'); $ren.Tag = $id
+        $term = $card.FindName('Term'); $term.Tag = $id; $term.ToolTip = $T.termTip
+        $term.Add_Click({ Open-Terminal ([string]$this.Tag) })
         $go.Add_Click({ Open-Account ([string]$this.Tag); Start-Sleep -Milliseconds 300; Update-Status })
         $card.Add_MouseLeftButtonUp({ Open-Account ([string]$this.Tag); Start-Sleep -Milliseconds 300; Update-Status })
         $card.Add_MouseEnter({ $this.Background = $CardHov })
@@ -767,7 +802,16 @@ function Build-List {
 
 $Window.FindName('Header').Add_MouseLeftButtonDown({ try { $script:Window.DragMove() } catch {} })
 $Window.FindName('CloseBtn').Add_Click({ $script:Window.Close() })
-$Window.Add_KeyDown({ if ($_.Key -eq 'Escape') { $script:Window.Close() } })
+$Window.Add_KeyDown({
+    if ($_.Key -eq 'Escape') { $script:Window.Close(); return }
+    # Tastele 1-9 deschid contul de pe pozitia respectiva; cu Ctrl, in terminal
+    if ([string]$_.Key -match '^(?:D|NumPad)([1-9])$') {
+        $ids = @(Get-Profiles); $n = [int]$Matches[1] - 1
+        if ($n -lt $ids.Count) {
+            if ([System.Windows.Input.Keyboard]::Modifiers -eq 'Control') { Open-Terminal $ids[$n] } else { Open-Account $ids[$n]; Update-Status }
+        }
+    }
+})
 $Window.FindName('AddBtn').Add_Click({
     $k = 2
     while (Test-Path (Join-Path $env:APPDATA "Claude-Cont$k")) { $k++ }

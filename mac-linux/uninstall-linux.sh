@@ -9,6 +9,6 @@ echo "Claude Accounts was removed."
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 read -r -p "Also delete the extra Claude profiles and their sign-ins? [y/N] " a
 if [[ "$a" =~ ^[YyDd] ]]; then
-  rm -rf "$CFG"/Claude-Cont[0-9]* "$CFG/Claude-Accounts.json"
+  rm -rf "$HOME"/.claude-cont[0-9]* "$CFG"/Claude-Cont[0-9]* "$CFG/Claude-Accounts.json"
   echo "Profiles deleted."
 fi

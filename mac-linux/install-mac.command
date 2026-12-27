@@ -20,14 +20,7 @@ cat > "$APP/Contents/MacOS/claude-accounts" <<LAUNCH
 exec "$PY" "\$(dirname "\$0")/../Resources/claude_accounts.py"
 LAUNCH
 chmod +x "$APP/Contents/MacOS/claude-accounts"
-ICON=""
-for c in /Applications/Claude.app "$HOME/Applications/Claude.app"; do
-  if [ -d "$c/Contents/Resources" ]; then
-    ICON="$(ls "$c"/Contents/Resources/*.icns 2>/dev/null | head -1)"
-    [ -n "$ICON" ] && break
-  fi
-done
-[ -n "$ICON" ] && cp "$ICON" "$APP/Contents/Resources/AppIcon.icns"
+[ -f app.icns ] && cp app.icns "$APP/Contents/Resources/AppIcon.icns"
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

@@ -1,26 +1,26 @@
 {
   "app": "claude-accounts",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "date": "2026-12-27",
   "notes": {
-    "ro": "Creat de Virtuos Art Lab. Instalare care recunoaște singură sistemul.",
-    "en": "Created by Virtuos Art Lab. Installer that detects your system."
+    "ro": "Claude Code în terminal pentru fiecare cont și comutare cu tastele 1-9.",
+    "en": "Claude Code in a terminal for each account, and keys 1-9 to switch."
   },
   "files": {
     "windows": {
       "file": "switcher.ps1",
-      "sha256": "b9fe94c1a8c0d00937706c0a4118f5a5a4348c8e31c97e1aeae138ca99c0e646",
-      "size": 48240
+      "sha256": "828565bdb7533d28e4a997c150f2ad32ebe1e3e315758e36adf225f071323d6c",
+      "size": 60067
     },
     "maclinux": {
       "file": "claude_accounts.py",
-      "sha256": "aabc483990f1b7e19f7967f5f6c1223cba6f736f77c60a577e3d6600019c14cb",
-      "size": 38238
+      "sha256": "2fa1ca4ebc97b60c2b156be35b567201d34507a6fe50b6017d184d39ad49b650",
+      "size": 44340
     },
     "zip": {
       "file": "Claude-Accounts.zip",
-      "sha256": "726d2817e6dae8ce483b8fc448643dadeb6a8fcdd7a92d663f705e54837046a5",
-      "size": 37449
+      "sha256": "5ef24a9cd4b643996afa37f3dd4c6bc8ee14b7cb010a7590ab568e41f3f3ac32",
+      "size": 472549
     }
   }
 }

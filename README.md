@@ -53,11 +53,13 @@ It installs `python3-tk` if needed (asks for your password), then adds **Claude 
 
 ## Use
 - **Open / Switch**: starts the account, or brings its window to the front if it is already running.
+- **Terminal icon**: opens Claude Code with that account, in its own config folder (`~/.claude-cont2` and so on). The first time, sign in there with `/login`. The main account uses your normal `~/.claude`.
+- **Keys 1-9** open the account at that position; **Ctrl+1-9** open it in a terminal.
 - **✎**: set the account's name and email.
 - **+ Add account**: creates a new profile and opens it so you can sign in with another account.
 - If a profile later signs in to a different account, its email turns yellow so you know to update it.
 
-Tip: when you sign in to a new profile, finish the browser sign-in while only that Claude window is waiting for it. If the sign-in seems stuck, close the other Claude windows for a moment.
+Tip: when you sign in to a new profile, finish the browser sign-in while only that Claude window is waiting for it. If the browser opens the wrong Claude window, cancel and choose **Log in with code**, then type the code in the window you started from.
 
 ## Updates and notifications
 The panel checks for a new version each time it opens. It also checks once a day in the background and shows a system notification when one is available (at most once a week for the same version). Turn the background check off with **Notify me about new versions** at the bottom of the panel.
@@ -103,7 +105,7 @@ Folosește mai multe conturi Claude în paralel în aplicația **Claude Desktop*
 - **macOS:** click dreapta pe `mac-linux/install-mac.command` > **Open**. Aplicația apare în `Applications` din folderul tău; trage-o în Dock.
 - **Linux:** `cd mac-linux && bash install-linux.sh`, apoi caută **Conturi Claude** în meniul de aplicații.
 
-**Folosire:** **Deschide / Comută** pornește contul sau îi aduce fereastra în față, **✎** setează numele și email-ul, **+ Adaugă cont** creează un profil nou în care te loghezi cu alt cont.
+**Folosire:** **Deschide / Comută** pornește contul sau îi aduce fereastra în față, iconița de terminal pornește Claude Code cu acel cont (prima dată te loghezi cu `/login`), tastele **1-9** deschid conturile, **✎** setează numele și email-ul, **+ Adaugă cont** creează un profil nou în care te loghezi cu alt cont.
 
 **Actualizări:** panoul verifică la fiecare deschidere și, o dată pe zi, în fundal. Când apare o versiune nouă primești o notificare. Verificarea din fundal se oprește din panou: **Anunță-mă când apare o versiune nouă**. Fiecare actualizare e semnată digital de autor; aplicația refuză orice fișier nesemnat sau modificat.
 

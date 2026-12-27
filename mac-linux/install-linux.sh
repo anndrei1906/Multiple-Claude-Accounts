@@ -20,8 +20,8 @@ APPS="$HOME/.local/share/applications"
 mkdir -p "$DEST" "$APPS"
 cp claude_accounts.py "$DEST/claude_accounts.py"
 chmod +x "$DEST/claude_accounts.py"
-ICON="$(ls /usr/share/icons/hicolor/*/apps/claude*.png 2>/dev/null | sort -t/ -k6 -V | tail -1)"
-[ -z "$ICON" ] && ICON="claude-desktop"
+ICON="$DEST/app.png"
+cp app.png "$ICON"
 cat > "$APPS/claude-accounts.desktop" <<DESK
 [Desktop Entry]
 Type=Application

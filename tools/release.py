@@ -32,7 +32,7 @@ WIN = os.path.join(ROOT, "windows", "switcher.ps1")
 PY = os.path.join(ROOT, "mac-linux", "claude_accounts.py")
 OUT = os.path.join(ROOT, "release")
 ZIP_FILES = ["README.md", "LICENSE", "windows/Install.cmd", "windows/Uninstall.cmd", "windows/switcher.ps1",
-             "mac-linux/claude_accounts.py", "mac-linux/install-mac.command", "mac-linux/uninstall-mac.command",
+             "mac-linux/claude_accounts.py", "mac-linux/app.png", "mac-linux/app.icns", "mac-linux/install-mac.command", "mac-linux/uninstall-mac.command",
              "mac-linux/install-linux.sh", "mac-linux/uninstall-linux.sh"]
 
 

@@ -3,116 +3,72 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VAL Accounts for Claude Desktop - Virtuos Art Lab</title>
-<meta name="description" content="Use several Claude accounts side by side in Claude Desktop. Windows, macOS and Linux.">
+<title>Multiple Claude accounts on one computer - VAL Accounts for Claude Desktop</title>
+<meta name="description" content="Keep your work and personal Claude accounts signed in at the same time in Claude Desktop. Free, open source panel for Windows, macOS and Linux.">
+<link rel="canonical" href="https://anndrei1906.github.io/Multiple-Claude-Accounts/">
+<link rel="alternate" hreflang="en" href="https://anndrei1906.github.io/Multiple-Claude-Accounts/">
+<link rel="alternate" hreflang="ro" href="https://anndrei1906.github.io/Multiple-Claude-Accounts/ro/">
+<link rel="alternate" hreflang="x-default" href="https://anndrei1906.github.io/Multiple-Claude-Accounts/">
 <link rel="icon" href="virtuos-symbol-v2.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Multiple Claude accounts on one computer - VAL Accounts for Claude Desktop">
+<meta property="og:description" content="Keep your work and personal Claude accounts signed in at the same time in Claude Desktop. Free, open source panel for Windows, macOS and Linux.">
+<meta property="og:url" content="https://anndrei1906.github.io/Multiple-Claude-Accounts/">
+<meta property="og:image" content="https://anndrei1906.github.io/Multiple-Claude-Accounts/social-en-v1.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d1514">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "VAL Accounts", "softwareVersion": "1.5.2", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Windows 10, Windows 11, macOS, Linux", "description": "Keep your work and personal Claude accounts signed in at the same time in Claude Desktop. Free, open source panel for Windows, macOS and Linux.", "url": "https://anndrei1906.github.io/Multiple-Claude-Accounts/", "downloadUrl": "https://github.com/anndrei1906/Multiple-Claude-Accounts/releases/latest/download/VAL-Accounts-Setup.exe", "inLanguage": "en", "license": "https://opensource.org/license/mit", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "publisher": {"@type": "Organization", "name": "Virtuos Art Lab SRL"}}</script>
 <style>
-:root{--bg:#1e1d1c;--card:#2a2927;--line:#45433f;--text:#f5f4ee;--muted:#b3b0a6;--accent:#d97757;--ink:#1e1d1c}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Ubuntu,sans-serif}
-.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
-header{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
-.by{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
-.by b{color:var(--text);font-weight:650}.by img{width:32px;height:32px}
-.lang button{background:none;border:0;color:var(--muted);font:inherit;font-size:14px;padding:8px;cursor:pointer}
-.lang button[aria-pressed=true]{color:var(--text);text-decoration:underline;text-underline-offset:4px}
-main{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;padding:40px 0 56px}
-h1{font-size:clamp(34px,5vw,50px);line-height:1.1;margin:0 0 16px;letter-spacing:-.02em;text-wrap:balance}
-.lead{color:var(--muted);font-size:18px;margin:0 0 28px;max-width:46ch}
-.btn{display:inline-block;background:var(--accent);color:var(--ink);font:inherit;font-weight:650;font-size:17px;border:0;border-radius:10px;padding:14px 24px;text-decoration:none;cursor:pointer}
-.btn:hover{background:#e58e71}
-:focus-visible{outline:3px solid #f2b89e;outline-offset:3px}
-.cmd{display:flex;background:#141413;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0 0 12px}
-.cmd code{flex:1;min-width:0;padding:14px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
-.cmd button{background:var(--accent);color:var(--ink);border:0;font:inherit;font-weight:650;padding:0 18px;cursor:pointer}
-.note{color:var(--muted);font-size:14px;margin:14px 0 0;max-width:54ch}
-.others{margin-top:26px;font-size:14px;color:var(--muted)}
-.others button{background:none;border:0;padding:6px 4px;font:inherit;color:var(--text);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.others button[hidden]{display:none}
-figure{margin:0}figure img{width:100%;height:auto;border-radius:14px;border:1px solid var(--line);display:block}
-.facts{border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);gap:32px;padding:32px 0}
-.facts h2{font-size:16px;margin:0 0 6px}.facts p{margin:0;color:var(--muted);font-size:15px}
-footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);font-size:13px}
-footer a{color:var(--text)}
-@media(max-width:820px){main{grid-template-columns:1fr;gap:36px;padding-top:20px}.facts{grid-template-columns:1fr;gap:20px}}
+:root{--bg:#0d1514;--panel:#14201e;--line:#2a3b38;--text:#eef5f2;--muted:#a5b8b2;--go:#37cf86;--ink:#06231a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Ubuntu,sans-serif}
+.w{max-width:1080px;margin:0 auto;padding:0 24px}a{color:var(--text);text-underline-offset:4px}
+:focus-visible{outline:3px solid #9be8c4;outline-offset:3px}
+header .w{display:flex;justify-content:space-between;align-items:center;padding-top:18px;padding-bottom:18px}
+.brand{display:flex;gap:10px;align-items:center;text-decoration:none;font-weight:650}.brand img{width:34px;height:34px}
+nav a{color:var(--muted);text-decoration:none;padding:10px 8px}nav a[aria-current]{color:var(--text);text-decoration:underline}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center;padding-top:44px;padding-bottom:72px}
+h1{font-size:clamp(36px,5.4vw,58px);line-height:1.06;letter-spacing:-.025em;margin:0 0 18px;text-wrap:balance}
+.lead{font-size:19px;color:var(--muted);margin:0 0 28px;max-width:44ch}
+.btn{display:inline-block;background:var(--go);color:var(--ink);font-weight:700;text-decoration:none;border-radius:10px;padding:14px 26px}
+.btn:hover{background:#5fdda0}.small{font-size:15px;color:var(--muted);margin:14px 0 0}
+.hero img{width:100%;height:auto;border-radius:16px;display:block;box-shadow:0 24px 60px #0009}
+h2{font-size:32px;line-height:1.2;letter-spacing:-.015em;margin:0 0 28px;text-wrap:balance}h3{font-size:18px;margin:0 0 6px}
+section{padding:60px 0;border-top:1px solid var(--line)}section p{color:var(--muted);margin:0}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:36px;counter-reset:s}
+.steps li{counter-increment:s}.steps li:before{content:counter(s);display:block;font-size:40px;font-weight:700;line-height:1;color:var(--go);margin-bottom:14px}
+.get{display:grid;grid-template-columns:1fr 1.35fr;gap:56px}.get>div{min-width:0}.get p{margin-bottom:18px}
+.cmd{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cmd code{flex:1;min-width:0;padding:14px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.cmd button{border:0;background:var(--go);color:var(--ink);font:inherit;font-size:15px;font-weight:700;padding:0 18px;cursor:pointer}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:28px 56px;margin:0}dt{font-weight:650;font-size:18px}dd{margin:4px 0 0;color:var(--muted)}
+details{border-bottom:1px solid var(--line);max-width:760px}summary{cursor:pointer;padding:16px 0;font-weight:650}details p{padding:0 0 18px;max-width:64ch}
+footer{border-top:1px solid var(--line);padding:26px 0 44px;font-size:14px;color:var(--muted)}footer p{margin:0 0 8px;max-width:80ch}footer a{margin-right:18px}
+@media(max-width:820px){.hero,.get,ol.steps,dl{grid-template-columns:1fr}.hero{gap:36px;padding-top:20px;padding-bottom:48px}.get{gap:40px}section{padding:44px 0}h2{font-size:27px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header>
-  <div class="by"><img src="virtuos-symbol-v2.png" alt=""><span><b>VAL Accounts</b> · Virtuos Art Lab</span></div>
-  <div class="lang"><button type="button" data-lang="ro">RO</button><button type="button" data-lang="en">EN</button></div>
-</header>
+<header><div class="w"><a class="brand" href="./" aria-label="VAL Accounts home"><img src="virtuos-symbol-v2.png" alt="" width="34" height="34">VAL Accounts</a>
+<nav><a href="./" hreflang="en" lang="en" aria-current="page">English</a><a href="ro/" hreflang="ro" lang="ro">Română</a></nav></div></header>
 <main>
-  <div>
-    <h1 data-t="h1"></h1>
-    <p class="lead" data-t="lead"></p>
-    <div id="action"></div>
-    <div class="others"><span data-t="other"></span>
-      <button type="button" data-os="win">Windows</button><button type="button" data-os="mac">macOS</button><button type="button" data-os="linux">Linux</button>
-    </div>
-  </div>
-  <figure><img src="panel-v3.png" width="456" height="456" id="shot" alt=""></figure>
+<div class="w hero"><div><h1>Keep every Claude account signed in</h1><p class="lead">Claude Desktop holds one account at a time. VAL Accounts opens each of yours in its own window, so work and personal stay apart and you never sign out to switch.</p>
+<a class="btn" id="main" href="https://github.com/anndrei1906/Multiple-Claude-Accounts/releases/latest/download/VAL-Accounts-Setup.exe">Download for Windows</a>
+<p class="small">Free and open source. Version 1.5.2.</p><p class="small" id="alt">On a Mac or Linux? <a href="#install">See the install command</a></p></div>
+<img src="panel-en-v4.png" width="456" height="456" alt="VAL Accounts panel listing three Claude accounts with Switch and Open buttons"></div>
+<section><div class="w"><h2>How it works</h2><ol class="steps"><li><h3>Install the panel</h3><p>It takes a few seconds and needs no administrator rights.</p></li><li><h3>Add an account</h3><p>Press Add account, give it a name and sign in once, on Claude&#x27;s own sign-in page.</p></li><li><h3>Switch with one click</h3><p>The panel shows which accounts are open and brings the right window forward. Keys 1 to 9 work too.</p></li></ol></div></section>
+<section id="install"><div class="w"><h2>Install</h2><div class="get"><div><h3>Windows 10 and 11</h3><p>Run the installer. It is not code-signed yet, so Windows may show a warning: choose More info, then Run anyway.</p><a class="btn" href="https://github.com/anndrei1906/Multiple-Claude-Accounts/releases/latest/download/VAL-Accounts-Setup.exe">Download for Windows</a></div>
+<div><h3>macOS and Linux</h3><p>Open a terminal and paste this line. The same command recognizes both systems. You need Claude Desktop and Python 3.</p><div class="cmd"><code id="cmd">bash -c &quot;$(curl -fsSL https://raw.githubusercontent.com/anndrei1906/Multiple-Claude-Accounts/main/install.sh)&quot;</code><button type="button" id="copy">Copy</button></div></div></div></div></section>
+<section><div class="w"><h2>What you get</h2><dl><div><dt>Separate sign-ins</dt><dd>Each account has its own profile, chats and settings. Your main account stays as it is.</dd></div><div><dt>Claude Code too</dt><dd>Open a terminal with the account you choose, each with its own sign-in.</dd></div><div><dt>Signed updates</dt><dd>The panel tells you when a new version is out and refuses files that were changed.</dd></div><div><dt>No tracking</dt><dd>Names and emails stay on your computer. The app contacts only GitHub, for updates.</dd></div></dl></div></section>
+<section><div class="w"><h2>Questions</h2><details><summary>Can I use two Claude accounts at the same time?</summary><p>Yes. Each account runs in its own Claude Desktop window, with its own sign-in, so you can have both open side by side.</p></details><details><summary>Does it get around Claude usage limits?</summary><p>No. Each account keeps its own plan and limits, and the app does not rotate accounts or read usage. It is for people who already have separate accounts, such as work and personal.</p></details><details><summary>Does the app see my password?</summary><p>No. You sign in on Claude&#x27;s own page. The app does not read passwords, cookies or tokens.</p></details><details><summary>Is this an official Anthropic app?</summary><p>No. It is an independent tool by Virtuos Art Lab SRL. Claude is a trademark of Anthropic, which does not endorse or support it. A Claude Desktop update could stop it from working.</p></details><details><summary>How do I remove it?</summary><p>On Windows, use Settings, Apps, VAL Accounts. Your extra profiles are kept unless you ask to delete them.</p></details></div></section>
 </main>
-<section class="facts">
-  <div><h2 data-t="f1h"></h2><p data-t="f1"></p></div>
-  <div><h2 data-t="f2h"></h2><p data-t="f2"></p></div>
-  <div><h2 data-t="f3h"></h2><p data-t="f3"></p></div>
-</section>
-<footer><span data-t="foot"></span> <a href="https://github.com/anndrei1906/Multiple-Claude-Accounts" data-t="src"></a></footer>
-</div>
+<footer><div class="w"><p>Created by Virtuos Art Lab SRL. Independent tool, not affiliated with Anthropic. Claude is a trademark of Anthropic. MIT License.</p><a href="https://github.com/anndrei1906/Multiple-Claude-Accounts">Source code</a><a href="https://github.com/anndrei1906/Multiple-Claude-Accounts#privacy">Privacy</a></div></footer>
 <script>
-const GH='https://github.com/anndrei1906/Multiple-Claude-Accounts',RAW='https://raw.githubusercontent.com/anndrei1906/Multiple-Claude-Accounts/main';
-const CMD='bash -c "$(curl -fsSL '+RAW+'/install.sh)"';
-const L={
-en:{h1:'All your Claude accounts, open side by side',lead:'A small panel for Claude Desktop. See which accounts are open and switch between them with one click.',
- dl:'Download for ',mac:'Open Terminal, paste this line and press Enter:',linux:'Open a terminal, paste this line and press Enter:',copy:'Copy',copied:'Copied',
- nwin:'Windows 10 or 11, no administrator rights. The installer is not code-signed yet, so Windows may show a warning: choose More info, then Run anyway.',
- nmac:'Needs Claude Desktop and Python 3. If Python is missing, the installer tells you what to run.',nlinux:'Needs the claude-desktop app. On Ubuntu and Debian it can add the missing Python package for you.',
- phone:'VAL Accounts runs on a computer. Open this page there, or pick a system:',other:'Another system:',
- f1h:'Sign-ins stay put',f1:'Each account has its own profile. Installing, updating or removing the app keeps them, unless you ask to delete them.',
- f2h:'Tells you about updates',f2:'It checks once a day and notifies you. Every update is signed, and changed files are refused.',
- f3h:'No tracking',f3:'Names and emails stay on your computer. It only contacts GitHub, for updates.',
- foot:'Created by Virtuos Art Lab SRL. Unofficial tool, not affiliated with Anthropic. MIT License.',src:'Source code',alt:'The VAL Accounts panel with three accounts'},
-ro:{h1:'Toate conturile tale Claude, deschise în paralel',lead:'Un panou mic pentru Claude Desktop. Vezi ce conturi sunt deschise și comuți între ele cu un click.',
- dl:'Descarcă pentru ',mac:'Deschide Terminal, lipește linia de mai jos și apasă Enter:',linux:'Deschide un terminal, lipește linia de mai jos și apasă Enter:',copy:'Copiază',copied:'Copiat',
- nwin:'Windows 10 sau 11, fără drepturi de administrator. Instalatorul nu e încă semnat cu certificat, așa că Windows poate afișa un avertisment: alege More info, apoi Run anyway.',
- nmac:'Are nevoie de Claude Desktop și Python 3. Dacă Python lipsește, instalatorul îți spune ce să rulezi.',nlinux:'Are nevoie de aplicația claude-desktop. Pe Ubuntu și Debian poate adăuga singur pachetul Python care lipsește.',
- phone:'VAL Accounts rulează pe calculator. Deschide pagina acolo sau alege un sistem:',other:'Alt sistem:',
- f1h:'Rămâi logat',f1:'Fiecare cont are profilul lui. Instalarea, actualizarea și dezinstalarea le păstrează, dacă nu ceri tu ștergerea lor.',
- f2h:'Te anunță când apare ceva nou',f2:'Verifică o dată pe zi și îți trimite o notificare. Fiecare actualizare e semnată, iar fișierele modificate sunt refuzate.',
- f3h:'Fără urmărire',f3:'Numele și email-urile rămân pe calculatorul tău. Se conectează doar la GitHub, pentru actualizări.',
- foot:'Creat de Virtuos Art Lab SRL. Instrument neoficial, fără legătură cu Anthropic. Licență MIT.',src:'Cod sursă',alt:'Panoul VAL Accounts cu trei conturi'}};
-function detect(){
-  const ua=navigator.userAgent,p=(navigator.userAgentData&&navigator.userAgentData.platform)||'';
-  if(/Android|iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))return'phone';
-  if(/Win/i.test(p||ua))return'win';
-  if(/mac/i.test(p||ua))return'mac';
-  if(/Linux|X11|CrOS/i.test(p||ua))return'linux';
-  return'phone';
-}
-let lang=/^ro/i.test(navigator.language)?'ro':'en',os=detect();
-function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
-function render(){
-  const t=L[lang];document.documentElement.lang=lang;
-  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t[e.dataset.t]);
-  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
-  document.querySelectorAll('[data-os]').forEach(b=>b.hidden=b.dataset.os===os);
-  document.getElementById('shot').alt=t.alt;
-  const a=document.getElementById('action');a.replaceChildren();
-  if(os==='phone'){a.append(el('p','',t.phone));return}
-  if(os==='win'){const b=el('a','btn',t.dl+'Windows');b.href=GH+'/releases/latest/download/VAL-Accounts-Setup.exe';a.append(b)}
-  else{
-    a.append(el('p','',t[os]));
-    const box=el('div','cmd'),c=el('code','',CMD),b=el('button','',t.copy);b.type='button';
-    b.onclick=async()=>{try{await navigator.clipboard.writeText(CMD);b.textContent=t.copied}catch{const r=document.createRange();r.selectNodeContents(c);const s=getSelection();s.removeAllRanges();s.addRange(r)}};
-    box.append(c,b);a.append(box);
-  }
-  a.append(el('p','note',t['n'+os]));
-}
-document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;render()});
-document.querySelectorAll('[data-os]').forEach(b=>b.onclick=()=>{os=b.dataset.os;render()});
-render();
+(function(){var ua=navigator.userAgent,m=document.getElementById('main');
+if(/Mac|Linux|X11|Android|iPhone|iPad/.test(ua)&&!/Windows/.test(ua)){m.href='#install';m.textContent="Install";document.getElementById('alt').hidden=true}
+var b=document.getElementById('copy'),c=document.getElementById('cmd');b.onclick=function(){var done=function(){b.textContent="Copied"};
+if(navigator.clipboard)navigator.clipboard.writeText(c.textContent).then(done,sel);else sel()};
+function sel(){var r=document.createRange();r.selectNodeContents(c);var s=getSelection();s.removeAllRanges();s.addRange(r)}})();
 </script>
 </body>
 </html>

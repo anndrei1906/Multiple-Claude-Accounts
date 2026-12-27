@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://anndrei1906.github.io/Multiple-Claude-Accounts/sitemap.xml

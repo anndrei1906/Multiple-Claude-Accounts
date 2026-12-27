@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Claude Accounts - release signing helpers (pure Python, no extra packages).
+VAL Accounts - release signing helpers (pure Python, no extra packages).
 
 RSA-3072, PKCS#1 v1.5 signatures with SHA-256. The apps contain only the public key
 and refuse any update whose version.json is not signed with the matching private key.

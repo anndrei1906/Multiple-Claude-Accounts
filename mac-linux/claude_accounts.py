@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Claude Accounts / Conturi Claude
+VAL Accounts
 Switch between several Claude Desktop accounts on macOS and Linux.
 Each extra account runs Claude Desktop with its own profile folder (--user-data-dir).
 
@@ -33,7 +33,7 @@ except ImportError:  # pragma: no cover
     sys.exit(1)
 
 # ---------------------------------------------------------------- version and signed updates
-APP_VERSION = "1.4.0"
+APP_VERSION = "1.5.0"
 UPDATE_BASE = "https://raw.githubusercontent.com/anndrei1906/Multiple-Claude-Accounts/main/release/"
 UPDATE_PUBKEY_N = "roHMf05on69Ufnb1/c/6dXUzrSFsHfcOQUKgP8KPKCOMaTwCfNSA7ace1X85BBh6X0RzEkF1c/fLV12lUy9hyKJttB1qmkCtmozRRgxkLcX5iqVx/piHzTEJiry6hNe+z7OqmKdw3ayiepAm/WKymmEZXYT7o3087A93BOpTsopVde+/gx6jy1Mn+Gvw0ed/6Zv2fMP7rbctfDRQXhczsmveNEuj/gQDb1x4z8IT5QwQub6FXV6BMcqRWtWJzKqE9Q2OtNQY+CB9Hnr+wuN++0ByihxvfVLy5u6iVhyL7QyQI75hObmWJLjFl3fJkV6ALGwBM1U2eTj+xMzJbboSOk5MIFnQ9M+9HjNcSuWWtroVXo7BzxJEBIi3ctZUgWzc6locGpLwtmY51ndTUy5hO4zj4xPthLb/Y6JKSMNol3k8iKFJ2qpABvQqOAB9bM3tMV5pdtSbCKHjhXorLcmw80DlMO04bDyF+0CRkWGMTyM5VpwdEF4YI6BXaL6um3TP"
 UPDATE_PUBKEY_E = "AQAB"
@@ -74,7 +74,7 @@ def _is_romanian():
 
 RO = _is_romanian()
 T = {
-    "app": "Conturi Claude" if RO else "Claude Accounts",
+    "app": "VAL Accounts",
     "subtitle": "Alege contul în care vrei să lucrezi" if RO else "Pick the account you want to work in",
     "add": "+   Adaugă cont" if RO else "+   Add account",
     "main": "Cont principal" if RO else "Main account",
@@ -103,7 +103,7 @@ T = {
                 else "Claude Code is not installed. See: https://code.claude.com/docs/en/setup"),
     "made_by": "Creat de Virtuos Art Lab" if RO else "Created by Virtuos Art Lab",
     "notify": "Anunță-mă când apare o versiune nouă" if RO else "Notify me about new versions",
-    "toast": ("Deschide Conturi Claude pentru a actualiza." if RO else "Open Claude Accounts to update."),
+    "toast": ("Deschide VAL Accounts pentru a actualiza." if RO else "Open VAL Accounts to update."),
     "on_title": "Notificările sunt active" if RO else "Notifications are on",
     "on_body": ("Vei fi anunțat aici când apare o versiune nouă. Le poți opri din panou." if RO
                 else "You will be told here when a new version is available. You can turn this off in the panel."),
@@ -413,10 +413,10 @@ def enable_notifications():
         return
     q = '"%s" "%s" --check-update' % (py, me)
     _write(os.path.join(SYSTEMD_DIR, UNIT + ".service"),
-           "[Unit]\nDescription=Claude Accounts: check for a signed new version\n\n"
+           "[Unit]\nDescription=VAL Accounts: check for a signed new version\n\n"
            "[Service]\nType=oneshot\nExecStart=%s\n" % q.replace("%", "%%"))
     _write(os.path.join(SYSTEMD_DIR, UNIT + ".timer"),
-           "[Unit]\nDescription=Claude Accounts: daily update check\n\n"
+           "[Unit]\nDescription=VAL Accounts: daily update check\n\n"
            "[Timer]\nOnCalendar=*-*-* 10:00:00\nRandomizedDelaySec=8h\nPersistent=true\n\n"
            "[Install]\nWantedBy=timers.target\n")
     if _quiet("systemctl", "--user", "daemon-reload") and _quiet("systemctl", "--user", "enable", "--now", UNIT + ".timer"):
@@ -424,7 +424,7 @@ def enable_notifications():
     else:  # no systemd user session: check once at every login instead
         for ext in (".service", ".timer"):
             _remove(os.path.join(SYSTEMD_DIR, UNIT + ext))
-        _write(AUTOSTART, "[Desktop Entry]\nType=Application\nName=Claude Accounts update check\n"
+        _write(AUTOSTART, "[Desktop Entry]\nType=Application\nName=VAL Accounts update check\n"
                           "Exec=%s\nNoDisplay=true\nX-GNOME-Autostart-Delay=60\n" % q)
 
 
@@ -881,10 +881,8 @@ class App:
         cv, W = self.cv, self.W
         self.aura1 = self._glow(ACCENT, W * 0.55, 0.32)
         self.aura2 = self._glow(VIOLET, W * 0.50, 0.22)
-        self.rays = []
-        for i in range(12):
-            self.rays.append(cv.create_line(0, 0, 0, 0, fill=BG, width=3 if i % 2 == 0 else 2,
-                                            capstyle="round", tags="fx"))
+        self.ring = cv.create_oval(0, 0, 0, 0, outline=BORDER, tags="fx")
+        self.nodes = [(cv.create_oval(0, 0, 0, 0, outline="", tags="fx"), c) for c in (PALETTE[1], ACCENT)]
         self.lines = [cv.create_line(0, 0, 0, 0, fill=BG, width=1, state="hidden", tags="fx") for _ in range(90)]
         self.parts = []
         for _ in range(24):
@@ -902,15 +900,17 @@ class App:
         t, W, H, cv = self.t, self.W, self.H, self.cv
         self._place(self.aura1, W * (0.82 + 0.10 * math.sin(t * 0.21)), H * (0.10 + 0.07 * math.cos(t * 0.17)))
         self._place(self.aura2, W * (0.14 + 0.08 * math.cos(t * 0.15)), H * (0.92 + 0.05 * math.sin(t * 0.23)))
-        cx, cy = W - 62, 46
-        rot, pulse = t * 0.12, 0.75 + 0.25 * math.sin(t * 1.3)
-        ray_bg = self.bg_at(cx, cy)
-        for i, ln in enumerate(self.rays):
-            cv.itemconfig(ln, fill=blend(ray_bg, "#FFD9C7", (0.30 if i % 2 == 0 else 0.18) * pulse))
-            a = rot + i * math.pi / 6
-            L = (30 if i % 2 == 0 else 18) * pulse
-            cv.coords(ln, cx + math.cos(a) * 7, cy + math.sin(a) * 7,
-                      cx + math.cos(a) * (7 + L), cy + math.sin(a) * (7 + L))
+        # two accounts trading places on an orbit
+        cx, cy, rx, ry = W - 66, 40, 30, 13
+        base = self.bg_at(cx, cy)
+        cv.coords(self.ring, cx - rx, cy - ry, cx + rx, cy + ry)
+        cv.itemconfig(self.ring, outline=blend(base, "#FFFFFF", 0.18))
+        for k, (node, color) in enumerate(self.nodes):
+            a = t * 0.45 + k * math.pi
+            depth = 0.5 + 0.5 * math.sin(a)
+            x, y, r = cx + math.cos(a) * rx, cy + math.sin(a) * ry, 4.5 + 3.5 * depth
+            cv.coords(node, x - r, y - r, x + r, y + r)
+            cv.itemconfig(node, fill=blend(base, color, 0.5 + 0.4 * depth))
         for p in self.parts:
             p.x += p.vx * dt
             p.y += p.vy * dt

@@ -19,14 +19,14 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y nsis
           makensis -V2 -DVERSION="$VERSION" installer/claude-accounts.nsi
-          cd installer && sha256sum Claude-Accounts-Setup.exe | tee Claude-Accounts-Setup.exe.sha256
+          cd installer && sha256sum VAL-Accounts-Setup.exe | tee VAL-Accounts-Setup.exe.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: Claude-Accounts-Setup
-          path: installer/Claude-Accounts-Setup.exe
+          name: VAL-Accounts-Setup
+          path: installer/VAL-Accounts-Setup.exe
       - name: Publish on GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" installer/Claude-Accounts-Setup.exe installer/Claude-Accounts-Setup.exe.sha256 \
-            release/Claude-Accounts.zip --title "Claude Accounts $VERSION" --generate-notes
+          gh release create "$GITHUB_REF_NAME" installer/VAL-Accounts-Setup.exe installer/VAL-Accounts-Setup.exe.sha256 \
+            release/VAL-Accounts.zip --title "VAL Accounts $VERSION" --generate-notes

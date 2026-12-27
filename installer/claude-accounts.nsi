@@ -1,4 +1,4 @@
-; Claude Accounts - Windows installer (NSIS 3). Per-user, no administrator rights.
+; VAL Accounts - Windows installer (NSIS 3). Per-user, no administrator rights.
 ; Build:  makensis -DVERSION=1.2.0 installer/claude-accounts.nsi
 Unicode true
 !ifndef VERSION
@@ -6,13 +6,14 @@ Unicode true
 !endif
 !include "MUI2.nsh"
 
-!define APP      "Claude Accounts"
+!define APP      "VAL Accounts"
 !define UNINST   "Software\Microsoft\Windows\CurrentVersion\Uninstall\ClaudeAccounts"
 !define PS       "$WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe"
 !define PSARGS   '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "$INSTDIR\switcher.ps1"'
 
 Name "${APP}"
-OutFile "Claude-Accounts-Setup.exe"
+OutFile "VAL-Accounts-Setup.exe"
+; The folder keeps its original name so existing installs update in place
 InstallDir "$LOCALAPPDATA\Programs\Claude Accounts"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
@@ -74,8 +75,11 @@ Function RunApp
 FunctionEnd
 
 Section "Uninstall"
+  nsExec::Exec 'schtasks /delete /tn "VAL Accounts - update check" /f'
+  Pop $0
   nsExec::Exec 'schtasks /delete /tn "Claude Accounts - update check" /f'
   Pop $0
+  Delete "$SMPROGRAMS\VAL Accounts.lnk"
   DeleteRegKey HKCU "Software\Classes\claude-accounts"
   DeleteRegKey HKCU "Software\Classes\AppUserModelId\ClaudeAccounts.Switcher"
   DeleteRegKey HKCU "${UNINST}"

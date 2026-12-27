@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Claude Accounts - installer for Linux (Ubuntu / Debian and others). No root needed except to add python3-tk.
+# VAL Accounts - installer for Linux (Ubuntu / Debian and others). No root needed except to add python3-tk.
 set -e
 cd "$(dirname "$0")"
 if ! command -v python3 >/dev/null 2>&1 || ! python3 -c 'import tkinter' >/dev/null 2>&1; then
@@ -25,8 +25,7 @@ cp app.png "$ICON"
 cat > "$APPS/claude-accounts.desktop" <<DESK
 [Desktop Entry]
 Type=Application
-Name=Claude Accounts
-Name[ro]=Conturi Claude
+Name=VAL Accounts
 Comment=Switch between several Claude Desktop accounts
 Comment[ro]=Comută între mai multe conturi Claude Desktop
 Exec=python3 "$DEST/claude_accounts.py"
@@ -36,5 +35,5 @@ Categories=Utility;Network;
 StartupWMClass=Claude-accounts
 DESK
 update-desktop-database "$APPS" >/dev/null 2>&1 || true
-echo "Installed. Find 'Claude Accounts' in your applications menu and pin it to the dock/taskbar."
+echo "Installed. Find 'VAL Accounts' in your applications menu and pin it to the dock/taskbar."
 nohup python3 "$DEST/claude_accounts.py" >/dev/null 2>&1 &

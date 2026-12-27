@@ -1,5 +1,5 @@
 #!/bin/bash
-# Claude Accounts - installer for macOS. Creates "Claude Accounts.app" in ~/Applications.
+# VAL Accounts - installer for macOS. Creates "VAL Accounts.app" in ~/Applications.
 set -e
 cd "$(dirname "$0")"
 PY="$(command -v python3 || true)"
@@ -11,7 +11,8 @@ if [ -z "$PY" ] || ! "$PY" -c 'import tkinter' >/dev/null 2>&1; then
   read -n 1 -s -r -p "Press any key to close..."
   exit 1
 fi
-APP="$HOME/Applications/Claude Accounts.app"
+APP="$HOME/Applications/VAL Accounts.app"
+rm -rf "$HOME/Applications/Claude Accounts.app"   # name used up to 1.4.0
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp claude_accounts.py "$APP/Contents/Resources/claude_accounts.py"
@@ -25,8 +26,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleName</key><string>Claude Accounts</string>
-  <key>CFBundleDisplayName</key><string>Claude Accounts</string>
+  <key>CFBundleName</key><string>VAL Accounts</string>
+  <key>CFBundleDisplayName</key><string>VAL Accounts</string>
   <key>CFBundleIdentifier</key><string>io.github.claude-accounts</string>
   <key>CFBundleVersion</key><string>1.0</string>
   <key>CFBundleShortVersionString</key><string>1.0</string>

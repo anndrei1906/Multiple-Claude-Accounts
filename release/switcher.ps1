@@ -1,10 +1,10 @@
-﻿# Claude Accounts / Conturi Claude - switch between several Claude Desktop accounts on Windows.
+﻿# VAL Accounts - switch between several Claude Desktop accounts on Windows.
 # Created by Virtuos Art Lab SRL. Unofficial tool, not affiliated with Anthropic. MIT License.
 param([switch]$CheckUpdate)   # -CheckUpdate: verificare in fundal, fara fereastra
 $ErrorActionPreference = 'Stop'
 
 # ---------- Versiune si actualizari semnate ----------
-$AppVersion = '1.4.0'
+$AppVersion = '1.5.0'
 $UpdateBase      = 'https://raw.githubusercontent.com/anndrei1906/Multiple-Claude-Accounts/main/release/'
 $UPDATE_PUBKEY_N = 'roHMf05on69Ufnb1/c/6dXUzrSFsHfcOQUKgP8KPKCOMaTwCfNSA7ace1X85BBh6X0RzEkF1c/fLV12lUy9hyKJttB1qmkCtmozRRgxkLcX5iqVx/piHzTEJiry6hNe+z7OqmKdw3ayiepAm/WKymmEZXYT7o3087A93BOpTsopVde+/gx6jy1Mn+Gvw0ed/6Zv2fMP7rbctfDRQXhczsmveNEuj/gQDb1x4z8IT5QwQub6FXV6BMcqRWtWJzKqE9Q2OtNQY+CB9Hnr+wuN++0ByihxvfVLy5u6iVhyL7QyQI75hObmWJLjFl3fJkV6ALGwBM1U2eTj+xMzJbboSOk5MIFnQ9M+9HjNcSuWWtroVXo7BzxJEBIi3ctZUgWzc6locGpLwtmY51ndTUy5hO4zj4xPthLb/Y6JKSMNol3k8iKFJ2qpABvQqOAB9bM3tMV5pdtSbCKHjhXorLcmw80DlMO04bDyF+0CRkWGMTyM5VpwdEF4YI6BXaL6um3TP'
 $UPDATE_PUBKEY_E = 'AQAB'
@@ -18,7 +18,7 @@ if (-not (Test-Path $ConfigPath) -and (Test-Path $OldConfig)) { Copy-Item $OldCo
 # ---------- Limba (RO daca sistemul e in romana, altfel EN) ----------
 $IsRo = ((Get-UICulture).TwoLetterISOLanguageName -eq 'ro') -or ((Get-Culture).TwoLetterISOLanguageName -eq 'ro')
 $T = if ($IsRo) { @{
-    appName='Conturi Claude'; subtitle='Alege contul în care vrei să lucrezi'; close='Închide'; add='+   Adaugă cont'
+    appName='VAL Accounts'; subtitle='Alege contul în care vrei să lucrezi'; close='Închide'; add='+   Adaugă cont'
     main='Cont principal'; acc='Cont'; mainTag='profil principal'; openBtn='Deschide'; swBtn='Comută'
     on='Deschis'; off='Închis'; addEmail='Adaugă email-ul'; notSigned='Neconectat încă'; otherAcc='alt cont logat, verifică'
     cardTip='Click pentru a deschide sau a aduce în față acest cont'; editTip='Editează numele și email-ul'
@@ -31,7 +31,7 @@ $T = if ($IsRo) { @{
     notifyLbl='Anunță-mă când apare o versiune nouă'; notifyTip='Verifică o dată pe zi în fundal, printr-o sarcină programată Windows'
     toastBody='Click pentru a deschide panoul și a actualiza.'; onTitle='Notificările sunt active'; onBody='Vei fi anunțat aici când apare o versiune nouă. Le poți opri din panou.'
 } } else { @{
-    appName='Claude Accounts'; subtitle='Pick the account you want to work in'; close='Close'; add='+   Add account'
+    appName='VAL Accounts'; subtitle='Pick the account you want to work in'; close='Close'; add='+   Add account'
     main='Main account'; acc='Account'; mainTag='main profile'; openBtn='Open'; swBtn='Switch'
     on='Running'; off='Not running'; addEmail='Add the email'; notSigned='Not signed in yet'; otherAcc='different account signed in, check'
     cardTip='Click to open this account or bring it to the front'; editTip='Edit name and email'
@@ -48,10 +48,12 @@ $LogPath    = Join-Path $env:TEMP 'claude-conturi-log.txt'
 function Log([string]$m) { try { Add-Content -Path $LogPath -Value "$(Get-Date -Format s) $m" } catch {} }
 
 $AppUserModelId = 'ClaudeAccounts.Switcher'
+# Folderul si identificatorii interni raman cei vechi, ca actualizarile si profilurile sa functioneze in continuare
 $InstallDir = Join-Path $env:LOCALAPPDATA 'Programs\Claude Accounts'
 $PsExe      = "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe"
 $StatePath  = Join-Path $env:APPDATA 'Claude-Accounts-updates.json'
-$TaskName   = 'Claude Accounts - update check'
+$TaskName   = 'VAL Accounts - update check'
+$OldTask    = 'Claude Accounts - update check'   # numele folosit pana la 1.4.0
 $ClassesKey = 'HKCU:\Software\Classes'
 
 # ---------- Verificare semnatura RSA + SHA-256 ----------
@@ -122,7 +124,7 @@ function Enable-UpdateNotifications {
     # Click pe notificare: deschide panoul. Comanda nu preia nimic din adresa (fara %1), deci un site nu poate trimite argumente.
     $u = "$ClassesKey\claude-accounts"
     New-Item -Path "$u\shell\open\command" -Force | Out-Null
-    Set-ItemProperty -Path $u -Name '(default)' -Value 'URL:Claude Accounts'
+    Set-ItemProperty -Path $u -Name '(default)' -Value 'URL:VAL Accounts'
     Set-ItemProperty -Path $u -Name 'URL Protocol' -Value ''
     Set-ItemProperty -Path "$u\shell\open\command" -Name '(default)' -Value "`"$PsExe`" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$script`""
     # Verificare zilnica, la o ora aleatorie intre 10 si 18; daca PC-ul e oprit, ruleaza la prima ocazie
@@ -134,10 +136,11 @@ function Enable-UpdateNotifications {
     }
     $trg = New-ScheduledTaskTrigger -Daily -At ([DateTime]::Today.AddMinutes((Get-Random -Minimum 600 -Maximum 1080)))
     $set = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 5)
-    Register-ScheduledTask -TaskName $TaskName -Action $act -Trigger $trg -Settings $set -Description 'Claude Accounts: checks once a day for a signed new version. Turn it off in the Claude Accounts panel.' -Force | Out-Null
+    Unregister-ScheduledTask -TaskName $OldTask -Confirm:$false -ErrorAction SilentlyContinue
+    Register-ScheduledTask -TaskName $TaskName -Action $act -Trigger $trg -Settings $set -Description 'VAL Accounts: checks once a day for a signed new version. Turn it off in the VAL Accounts panel.' -Force | Out-Null
 }
 function Disable-UpdateNotifications {
-    Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue
+    foreach ($n in @($TaskName, $OldTask)) { Unregister-ScheduledTask -TaskName $n -Confirm:$false -ErrorAction SilentlyContinue }
 }
 
 # ---------- Modul de fundal: verifica, anunta si iese ----------
@@ -225,7 +228,7 @@ namespace ClaudeSwitch {
 }
 
 # ---------- Fundal animat (randat in C# pentru fluiditate) ----------
-if (-not ('ClaudeFx.Backdrop' -as [type])) {
+if (-not ('ClaudeFx.Backdrop' -as [type])) { try {
 $refs = @([System.Windows.Window].Assembly.Location, [System.Windows.Media.Visual].Assembly.Location,
           [System.Windows.DependencyObject].Assembly.Location, [System.Xaml.XamlType].Assembly.Location)
 Add-Type -ReferencedAssemblies $refs -TypeDefinition @"
@@ -301,15 +304,18 @@ namespace ClaudeFx {
       dc.DrawEllipse(Glow(Violet, 0.20), null, new Point(w * (0.18 + 0.12 * Math.Cos(t * 0.15)), h * (0.88 + 0.08 * Math.Sin(t * 0.23))), r2, r2);
       dc.DrawEllipse(Glow(Teal, 0.08), null, new Point(w * (0.50 + 0.30 * Math.Sin(t * 0.11 + 1)), h * (0.50 + 0.25 * Math.Cos(t * 0.13))), r3, r3);
 
-      // scanteie cu raze, rotire lenta
-      var c = new Point(w - 70, 62);
-      double rot = t * 0.12, pulse = 0.75 + 0.25 * Math.Sin(t * 1.3);
-      for (int i = 0; i < 12; i++) {
-        double a = rot + i * Math.PI / 6;
-        double len = (i % 2 == 0 ? 34 : 20) * pulse;
-        var pen = new Pen(new SolidColorBrush(Color.FromArgb((byte)(i % 2 == 0 ? 46 : 28), Accent.R, Accent.G, Accent.B)), i % 2 == 0 ? 3 : 2);
-        pen.StartLineCap = PenLineCap.Round; pen.EndLineCap = PenLineCap.Round; pen.Freeze();
-        dc.DrawLine(pen, new Point(c.X + Math.Cos(a) * 7, c.Y + Math.Sin(a) * 7), new Point(c.X + Math.Cos(a) * (7 + len), c.Y + Math.Sin(a) * (7 + len)));
+      // doua conturi care isi schimba locul pe o orbita
+      double cx = w - 78, cy = 50, rx = 30, ry = 13, a0 = t * 0.45;
+      var ring = new Pen(new SolidColorBrush(Color.FromArgb(46, 255, 255, 255)), 1); ring.Freeze();
+      dc.DrawEllipse(null, ring, new Point(cx, cy), rx, ry);
+      Color[] cols = { Color.FromRgb(0x6A, 0x9B, 0xD8), Accent };
+      for (int k = 0; k < 2; k++) {
+        double a = a0 + k * Math.PI, depth = 0.5 + 0.5 * Math.Sin(a);
+        var pt = new Point(cx + Math.Cos(a) * rx, cy + Math.Sin(a) * ry);
+        double rr = 4.5 + 3.5 * depth;
+        dc.DrawEllipse(Glow(cols[k], 0.35), null, pt, rr * 2.6, rr * 2.6);
+        var disc = new SolidColorBrush(Color.FromArgb((byte)(120 + 100 * depth), cols[k].R, cols[k].G, cols[k].B)); disc.Freeze();
+        dc.DrawEllipse(disc, null, pt, rr, rr);
       }
 
       // retea de particule
@@ -345,7 +351,7 @@ namespace ClaudeFx {
   }
 }
 "@
-}
+} catch { Log "fundal: $($_.Exception.Message)" } }
 
 # ---------- Aplicatia Claude ----------
 $pkg = Get-AppxPackage -Name 'Claude' -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -400,7 +406,11 @@ try {
 } catch { Log "icon: $($_.Exception.Message)" }
 
 try {
-    $menuLnk = Join-Path ([Environment]::GetFolderPath('Programs')) "$($T.appName).lnk"
+    $progs = [Environment]::GetFolderPath('Programs')
+    foreach ($old in @('Conturi Claude.lnk', 'Claude Accounts.lnk')) { Remove-Item (Join-Path $progs $old) -Force -ErrorAction SilentlyContinue }
+    $un = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ClaudeAccounts'
+    if (Test-Path $un) { Set-ItemProperty -Path $un -Name 'DisplayName' -Value $T.appName; Set-ItemProperty -Path $un -Name 'DisplayVersion' -Value $AppVersion }
+    $menuLnk = Join-Path $progs "$($T.appName).lnk"
     if (-not (Test-Path $menuLnk)) {
         $ws = New-Object -ComObject WScript.Shell
         $s = $ws.CreateShortcut($menuLnk)
@@ -903,7 +913,7 @@ $NotifyBox.Add_Click({
     try {
         if ($on) { Enable-UpdateNotifications; Show-Toast $T.onTitle $T.onBody } else { Disable-UpdateNotifications }
         $script:UpdState.notify = $on
-        $script:UpdState.setup = if ($on) { 1 } else { 0 }
+        $script:UpdState.setup = if ($on) { 2 } else { 0 }
         Save-UpdState $script:UpdState
     } catch {
         Log "notify toggle: $($_.Exception.Message)"
@@ -913,12 +923,13 @@ $NotifyBox.Add_Click({
 $Window.Add_ContentRendered({
     Start-UpdateCheck
     # La prima pornire a acestei versiuni: activeaza verificarea zilnica si anunta utilizatorul printr-o notificare
-    if ($script:UpdState.notify -and [int]$script:UpdState.setup -lt 1) {
+    if ($script:UpdState.notify -and [int]$script:UpdState.setup -lt 2) {
         try {
+            $first = [int]$script:UpdState.setup -lt 1   # 1 = activat deja sub numele vechi: doar il refacem, fara notificare
             Enable-UpdateNotifications
-            $script:UpdState.setup = 1
+            $script:UpdState.setup = 2
             Save-UpdState $script:UpdState
-            Show-Toast $T.onTitle $T.onBody
+            if ($first) { Show-Toast $T.onTitle $T.onBody }
         } catch { Log "notify setup: $($_.Exception.Message)" }
     }
 })

@@ -20,6 +20,6 @@ for kind, src in (("windows", release.WIN), ("maclinux", release.PY)):
     for path in (src, os.path.join(release.OUT, man["files"][kind]["file"])):
         if release.sha256(path) != man["files"][kind]["sha256"]:
             sys.exit("SHA-256 mismatch: " + path)
-if release.sha256(os.path.join(release.OUT, "Claude-Accounts.zip")) != man["files"]["zip"]["sha256"]:
-    sys.exit("SHA-256 mismatch: Claude-Accounts.zip")
+if release.sha256(os.path.join(release.OUT, "VAL-Accounts.zip")) != man["files"]["zip"]["sha256"]:
+    sys.exit("SHA-256 mismatch: VAL-Accounts.zip")
 print("Release %s: signature and files OK" % man["version"])

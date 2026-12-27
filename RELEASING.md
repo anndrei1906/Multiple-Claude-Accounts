@@ -22,9 +22,9 @@ Acceptă o versiune nouă doar dacă `version.json` e semnat cu cheia privată R
 Numărul versiunii trebuie să fie mai mare decât cel publicat; scriptul refuză altfel.
 
 ## Instalatorul .exe
-După push, publică un tag cu același număr. GitHub Actions verifică semnătura, construiește `Claude-Accounts-Setup.exe` din sursă și îl pune la Releases:
+După push, publică un tag cu același număr. GitHub Actions verifică semnătura, construiește `VAL-Accounts-Setup.exe` din sursă și îl pune la Releases:
 ```
-git tag v1.4.0
-git push origin v1.4.0
+git tag v1.5.0
+git push origin v1.5.0
 ```
 Dacă tag-ul nu corespunde cu `release/version.json`, build-ul se oprește.

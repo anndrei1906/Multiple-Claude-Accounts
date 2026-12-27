@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Claude Accounts by Virtuos Art Lab - one installer for macOS and Linux. It detects the system by itself.
+# VAL Accounts by Virtuos Art Lab - one installer for macOS and Linux. It detects the system by itself.
 #   bash -c "$(curl -fsSL https://raw.githubusercontent.com/anndrei1906/Multiple-Claude-Accounts/main/install.sh)"
 set -euo pipefail
 REPO="https://raw.githubusercontent.com/anndrei1906/Multiple-Claude-Accounts/main/release"
 REPO="${CLAUDE_ACCOUNTS_URL:-$REPO}"
-SETUP="https://github.com/anndrei1906/Multiple-Claude-Accounts/releases/latest/download/Claude-Accounts-Setup.exe"
+SETUP="https://github.com/anndrei1906/Multiple-Claude-Accounts/releases/latest/download/VAL-Accounts-Setup.exe"
 
 case "$(uname -s)" in
   Darwin) OS="macOS"; RUN="install-mac.command" ;;
@@ -27,7 +27,7 @@ fi
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 curl -fsSL "$REPO/version.json" -o "$TMP/version.json"
-curl -fsSL "$REPO/Claude-Accounts.zip" -o "$TMP/app.zip"
+curl -fsSL "$REPO/VAL-Accounts.zip" -o "$TMP/app.zip"
 python3 - "$TMP" <<'PY'
 import hashlib, json, sys, zipfile
 t = sys.argv[1]
@@ -35,6 +35,6 @@ man = json.load(open(t + "/version.json", encoding="utf-8"))
 if hashlib.sha256(open(t + "/app.zip", "rb").read()).hexdigest() != man["files"]["zip"]["sha256"]:
     sys.exit("The download is damaged or was changed (SHA-256 mismatch). Nothing was installed.")
 zipfile.ZipFile(t + "/app.zip").extractall(t)
-print("Installing Claude Accounts " + man["version"])
+print("Installing VAL Accounts " + man["version"])
 PY
-bash "$TMP/Claude-Accounts/mac-linux/$RUN"
+bash "$TMP/VAL-Accounts/mac-linux/$RUN"

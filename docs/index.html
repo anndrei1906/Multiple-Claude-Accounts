@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Claude Accounts - Virtuos Art Lab</title>
+<title>VAL Accounts for Claude Desktop - Virtuos Art Lab</title>
 <meta name="description" content="Use several Claude accounts side by side in Claude Desktop. Windows, macOS and Linux.">
 <link rel="icon" href="virtuos-symbol-v2.png">
 <style>
@@ -13,7 +13,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-a
 .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
 header{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
 .by{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
-.by img{width:32px;height:32px}
+.by b{color:var(--text);font-weight:650}.by img{width:32px;height:32px}
 .lang button{background:none;border:0;color:var(--muted);font:inherit;font-size:14px;padding:8px;cursor:pointer}
 .lang button[aria-pressed=true]{color:var(--text);text-decoration:underline;text-underline-offset:4px}
 main{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;padding:40px 0 56px}
@@ -40,7 +40,7 @@ footer a{color:var(--text)}
 <body>
 <div class="wrap">
 <header>
-  <div class="by"><img src="virtuos-symbol-v2.png" alt=""><span>Virtuos Art Lab</span></div>
+  <div class="by"><img src="virtuos-symbol-v2.png" alt=""><span><b>VAL Accounts</b> · Virtuos Art Lab</span></div>
   <div class="lang"><button type="button" data-lang="ro">RO</button><button type="button" data-lang="en">EN</button></div>
 </header>
 <main>
@@ -52,7 +52,7 @@ footer a{color:var(--text)}
       <button type="button" data-os="win">Windows</button><button type="button" data-os="mac">macOS</button><button type="button" data-os="linux">Linux</button>
     </div>
   </div>
-  <figure><img src="panel-v2.png" width="456" height="456" id="shot" alt=""></figure>
+  <figure><img src="panel-v3.png" width="456" height="456" id="shot" alt=""></figure>
 </main>
 <section class="facts">
   <div><h2 data-t="f1h"></h2><p data-t="f1"></p></div>
@@ -69,20 +69,20 @@ en:{h1:'All your Claude accounts, open side by side',lead:'A small panel for Cla
  dl:'Download for ',mac:'Open Terminal, paste this line and press Enter:',linux:'Open a terminal, paste this line and press Enter:',copy:'Copy',copied:'Copied',
  nwin:'Windows 10 or 11, no administrator rights. The installer is not code-signed yet, so Windows may show a warning: choose More info, then Run anyway.',
  nmac:'Needs Claude Desktop and Python 3. If Python is missing, the installer tells you what to run.',nlinux:'Needs the claude-desktop app. On Ubuntu and Debian it can add the missing Python package for you.',
- phone:'Claude Accounts runs on a computer. Open this page there, or pick a system:',other:'Another system:',
+ phone:'VAL Accounts runs on a computer. Open this page there, or pick a system:',other:'Another system:',
  f1h:'Sign-ins stay put',f1:'Each account has its own profile. Installing, updating or removing the app keeps them, unless you ask to delete them.',
  f2h:'Tells you about updates',f2:'It checks once a day and notifies you. Every update is signed, and changed files are refused.',
  f3h:'No tracking',f3:'Names and emails stay on your computer. It only contacts GitHub, for updates.',
- foot:'Created by Virtuos Art Lab SRL. Unofficial tool, not affiliated with Anthropic. MIT License.',src:'Source code',alt:'The Claude Accounts panel with three accounts'},
+ foot:'Created by Virtuos Art Lab SRL. Unofficial tool, not affiliated with Anthropic. MIT License.',src:'Source code',alt:'The VAL Accounts panel with three accounts'},
 ro:{h1:'Toate conturile tale Claude, deschise în paralel',lead:'Un panou mic pentru Claude Desktop. Vezi ce conturi sunt deschise și comuți între ele cu un click.',
  dl:'Descarcă pentru ',mac:'Deschide Terminal, lipește linia de mai jos și apasă Enter:',linux:'Deschide un terminal, lipește linia de mai jos și apasă Enter:',copy:'Copiază',copied:'Copiat',
  nwin:'Windows 10 sau 11, fără drepturi de administrator. Instalatorul nu e încă semnat cu certificat, așa că Windows poate afișa un avertisment: alege More info, apoi Run anyway.',
  nmac:'Are nevoie de Claude Desktop și Python 3. Dacă Python lipsește, instalatorul îți spune ce să rulezi.',nlinux:'Are nevoie de aplicația claude-desktop. Pe Ubuntu și Debian poate adăuga singur pachetul Python care lipsește.',
- phone:'Conturi Claude rulează pe calculator. Deschide pagina acolo sau alege un sistem:',other:'Alt sistem:',
+ phone:'VAL Accounts rulează pe calculator. Deschide pagina acolo sau alege un sistem:',other:'Alt sistem:',
  f1h:'Rămâi logat',f1:'Fiecare cont are profilul lui. Instalarea, actualizarea și dezinstalarea le păstrează, dacă nu ceri tu ștergerea lor.',
  f2h:'Te anunță când apare ceva nou',f2:'Verifică o dată pe zi și îți trimite o notificare. Fiecare actualizare e semnată, iar fișierele modificate sunt refuzate.',
  f3h:'Fără urmărire',f3:'Numele și email-urile rămân pe calculatorul tău. Se conectează doar la GitHub, pentru actualizări.',
- foot:'Creat de Virtuos Art Lab SRL. Instrument neoficial, fără legătură cu Anthropic. Licență MIT.',src:'Cod sursă',alt:'Panoul Conturi Claude cu trei conturi'}};
+ foot:'Creat de Virtuos Art Lab SRL. Instrument neoficial, fără legătură cu Anthropic. Licență MIT.',src:'Cod sursă',alt:'Panoul VAL Accounts cu trei conturi'}};
 function detect(){
   const ua=navigator.userAgent,p=(navigator.userAgentData&&navigator.userAgentData.platform)||'';
   if(/Android|iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))return'phone';
@@ -101,7 +101,7 @@ function render(){
   document.getElementById('shot').alt=t.alt;
   const a=document.getElementById('action');a.replaceChildren();
   if(os==='phone'){a.append(el('p','',t.phone));return}
-  if(os==='win'){const b=el('a','btn',t.dl+'Windows');b.href=GH+'/releases/latest/download/Claude-Accounts-Setup.exe';a.append(b)}
+  if(os==='win'){const b=el('a','btn',t.dl+'Windows');b.href=GH+'/releases/latest/download/VAL-Accounts-Setup.exe';a.append(b)}
   else{
     a.append(el('p','',t[os]));
     const box=el('div','cmd'),c=el('code','',CMD),b=el('button','',t.copy);b.type='button';

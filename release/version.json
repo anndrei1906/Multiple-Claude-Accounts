@@ -1,26 +1,26 @@
 {
   "app": "claude-accounts",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "date": "2026-12-27",
   "notes": {
-    "ro": "Claude Code în terminal pentru fiecare cont și comutare cu tastele 1-9.",
-    "en": "Claude Code in a terminal for each account, and keys 1-9 to switch."
+    "ro": "Aplicația se numește acum VAL Accounts. Conturile rămân neschimbate.",
+    "en": "The app is now called VAL Accounts. Your accounts stay as they are."
   },
   "files": {
     "windows": {
       "file": "switcher.ps1",
-      "sha256": "828565bdb7533d28e4a997c150f2ad32ebe1e3e315758e36adf225f071323d6c",
-      "size": 60067
+      "sha256": "cac5ca46e75e5fb165e012c00ba5c9aa20f433f922103bb3d56c21b072fd6692",
+      "size": 61129
     },
     "maclinux": {
       "file": "claude_accounts.py",
-      "sha256": "2fa1ca4ebc97b60c2b156be35b567201d34507a6fe50b6017d184d39ad49b650",
-      "size": 44340
+      "sha256": "6ebd9acd66ec88147fcc719b63506eabccf14a4eb2c3b7793751d44a7cd2f60d",
+      "size": 44349
     },
     "zip": {
-      "file": "Claude-Accounts.zip",
-      "sha256": "5ef24a9cd4b643996afa37f3dd4c6bc8ee14b7cb010a7590ab568e41f3f3ac32",
-      "size": 472549
+      "file": "VAL-Accounts.zip",
+      "sha256": "dc169b57e6b49fe082d87008d49fe0d83e501f8864371f2f230806fa7b05b7e6",
+      "size": 472934
     }
   }
 }

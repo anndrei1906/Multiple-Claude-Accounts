@@ -1,0 +1,7 @@
+# Never commit the private signing key
+*PRIVATE*.json
+release-key*
+__pycache__/
+*.bak
+*.new
+repo.zip

@@ -1,0 +1,7 @@
+# Keep release files byte-for-byte identical: their SHA-256 and signature depend on it.
+release/** -text
+*.ps1 -text
+*.cmd -text
+*.command text eol=lf
+*.sh text eol=lf
+*.py text eol=lf

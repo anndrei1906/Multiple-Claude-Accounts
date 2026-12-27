@@ -1,26 +1,26 @@
 {
   "app": "claude-accounts",
-  "version": "1.5.2",
+  "version": "1.6.0",
   "date": "2026-12-27",
   "notes": {
-    "ro": "Bară de actualizare nouă, cu textele la locul lor.",
-    "en": "New update bar, with its text back in place."
+    "ro": "Aspect nou, în culorile Virtuos Art Lab.",
+    "en": "New look in Virtuos Art Lab colors."
   },
   "files": {
     "windows": {
       "file": "switcher.ps1",
-      "sha256": "880bc7cc1c0436d29ed20060a3e4ce8efa1a91d03b40a91b33c28b441e7c1fb7",
-      "size": 64334
+      "sha256": "465089692d49d11333b1f6dab317fca41dc440574f18f8714a29652f2da41535",
+      "size": 64160
     },
     "maclinux": {
       "file": "claude_accounts.py",
-      "sha256": "0a0e1dc627b5c8ecc58b3ef8daf0c4509f815d110c8ae065651e0b4254c66407",
-      "size": 44901
+      "sha256": "de554582ac9bdfb7975f571feda8e620439c61ffd4c0c1106a266c4903e82488",
+      "size": 44293
     },
     "zip": {
       "file": "VAL-Accounts.zip",
-      "sha256": "6c9a8aa953ffe8c2cb15cfa9568c50acf0c52ffc436c11593240ab26e8a9d7cd",
-      "size": 474046
+      "sha256": "2f108c1414ab8e88f635ecef8f108ccc55d509ea72ee4695b6821970143566cf",
+      "size": 166539
     }
   }
 }

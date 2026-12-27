@@ -137,7 +137,7 @@ def page(lang, base, version):
 <meta property="og:title" content="{e(t['title'])}">
 <meta property="og:description" content="{e(t['desc'])}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{base}social-{lang}-v1.png">
+<meta property="og:image" content="{base}social-{lang}-v2.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0d1514">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
@@ -150,7 +150,7 @@ def page(lang, base, version):
 <div class="w hero"><div><h1>{e(t['h1'])}</h1><p class="lead">{e(t['lead'])}</p>
 <a class="btn" id="main" href="{EXE}">{e(t['dl'])}</a>
 <p class="small">{e(t['free'].format(v=version))}</p><p class="small" id="alt">{e(t['other'])} <a href="#install">{e(t['otherlink'])}</a></p></div>
-<img src="{up}panel-{lang}-v4.png" width="456" height="456" alt="{e(t['alt'])}"></div>
+<img src="{up}panel-{lang}-v5.png" width="456" height="456" alt="{e(t['alt'])}"></div>
 <section><div class="w"><h2>{e(t['how'])}</h2><ol class="steps">{steps}</ol></div></section>
 <section id="install"><div class="w"><h2>{e(t['get'])}</h2><div class="get"><div><h3>{e(t['winh'])}</h3><p>{e(t['winp'])}</p><a class="btn" href="{EXE}">{e(t['dl'])}</a></div>
 <div><h3>{e(t['machlinux'])}</h3><p>{e(t['macp'])}</p><div class="cmd"><code id="cmd">{e(CMD)}</code><button type="button" id="copy">{e(t['copy'])}</button></div></div></div></div></section>

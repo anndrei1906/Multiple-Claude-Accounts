@@ -26,7 +26,7 @@ if ($RunCode) {
 }
 
 # ---------- Versiune si actualizari semnate ----------
-$AppVersion = '1.5.2'
+$AppVersion = '1.6.0'
 $UpdateBase      = 'https://raw.githubusercontent.com/anndrei1906/Multiple-Claude-Accounts/main/release/'
 $UPDATE_PUBKEY_N = 'roHMf05on69Ufnb1/c/6dXUzrSFsHfcOQUKgP8KPKCOMaTwCfNSA7ace1X85BBh6X0RzEkF1c/fLV12lUy9hyKJttB1qmkCtmozRRgxkLcX5iqVx/piHzTEJiry6hNe+z7OqmKdw3ayiepAm/WKymmEZXYT7o3087A93BOpTsopVde+/gx6jy1Mn+Gvw0ed/6Zv2fMP7rbctfDRQXhczsmveNEuj/gQDb1x4z8IT5QwQub6FXV6BMcqRWtWJzKqE9Q2OtNQY+CB9Hnr+wuN++0ByihxvfVLy5u6iVhyL7QyQI75hObmWJLjFl3fJkV6ALGwBM1U2eTj+xMzJbboSOk5MIFnQ9M+9HjNcSuWWtroVXo7BzxJEBIi3ctZUgWzc6locGpLwtmY51ndTUy5hO4zj4xPthLb/Y6JKSMNol3k8iKFJ2qpABvQqOAB9bM3tMV5pdtSbCKHjhXorLcmw80DlMO04bDyF+0CRkWGMTyM5VpwdEF4YI6BXaL6um3TP'
 $UPDATE_PUBKEY_E = 'AQAB'
@@ -266,10 +266,10 @@ namespace ClaudeFx {
     TimeSpan last = TimeSpan.Zero;
     double t = 0;
     bool ready = false;
-    static readonly Color Accent = Color.FromRgb(0xD9, 0x77, 0x57);
+    static readonly Color Accent = Color.FromRgb(0x37, 0xCF, 0x86);
     static readonly Color Violet = Color.FromRgb(0x7A, 0x6B, 0xE0);
     static readonly Color Teal   = Color.FromRgb(0x3F, 0xB8, 0xC8);
-    static readonly Color Light  = Color.FromRgb(0xF2, 0xB8, 0x9E);
+    static readonly Color Light  = Color.FromRgb(0xA8, 0xEB, 0xCB);
 
     public Backdrop() {
       IsHitTestVisible = false;
@@ -419,9 +419,10 @@ if ($Here.TrimEnd('\') -ne $InstallDir.TrimEnd('\')) {
 [void][ClaudeSwitch.Native]::SetCurrentProcessExplicitAppUserModelID($AppUserModelId)
 
 $IconPath = Join-Path $Here 'app.ico'
-$IconB64  = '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obdqWXVo4fAqOeywF5r7tlWNypaVIhexuXN7jVNdQHyyNraQfzM+deKgccpi9lNzaGvQvmDER7eGN5x3NGECof1Q8BEfj2w+ABjedxjLHwP3OXJyRI/HtjcAJPM5NW/WSqyv0haSIGyZ8/dOnJcf0e/pYBoIPqIimBan+uASSPtJkvRTujMgdIPTlwBA3WvmPF5089W6jJt1r/v3Lxko9UbWGowvdYYiz+lVxSnXfZ0N9lW1wa742aeDf9bkuvTpYBhGz2+cwMHHSXX8A/ijKD5MdNn9AAAAAElFTkSuQmCCiVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAABgFBMVEUmJiQAAADYdlb19e9pmtcoKCMaGhobISDje1rTbk1uouMjIRxMNy4hHRfntqOuxuIaGhcmJiQzMzWxZUvs6+cmJiQ2Q1FtRjgnJyTdiWx0otvx4tiRVkLkqJInJyYmJiQmJiQ/Pz9NaoxFWXEyO0Tu1cldhLWQtN1Xe6fN2ufhnITrx7coKBRVVVWiXkdijMHafmA8TWFHR0Xe5eo2NgA+UGVTc5pektRnZmOATj270upVVQBbW1hIYH5gir6bm5eWueOnp6Pfk3rgln0mJh5/fwCEg36FrNy1tLDHxsLb2tblsJwAAFUYHyAfIB9AQD1/f39idImHUj+iop6/wLzJxLvogF4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA6P1leAAAAgHRSTlP+AP///ysS/////////////83///+v//9K//////8PcY8E/////////////w8D////////BP///////wP//////////yEC////////A////wL///////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFOMl+MAAAeKSURBVHhe7VtZl9o2GBWyGRtsM2DAwLAGmH0yW5JJZrI0S9s0Tfft//+UHkm2JX2SbNOC3Z6T+8SDD7q636oN1SoGqnh8M4Efnm6V2iPTv+kViD+/uNjbBmZscD0Hkwnqw0W/g7aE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'
+$IconB64  = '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RcwPtrWjm6oGF/7WfjGJ/cHB1J6LdYGIL6DXhRKldG9pAGTLvnr/fOOzdREA8QfTy3V3tTrZY1+q++syusvbW+V3B5c3QLpcitbO7RT8hLEwSZIkZCw58gEBrA5+ot+OfqIAMJqkaTq9lZuAf+267pubQLXeZyNrvBk33u4bHyjNj6zGhyL5UvfYHTY82LlfXx28yqP0rHR1IITEXss8qv3LSX39B68UJ4qR4lFjAAAAAElFTkSuQmCCiVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAABgFBMVEUPHBkAAAAmpmjx+PRpmtcNGhkPHR0XoF5vouMRIR0VNSscomEWKieKzq2syOUPHBklO0cpsG4WRjEQHRkhh1YPHBnX6OtSuId0otvP6dwPHBkbZkMedkw5V3JFZ4pahbYxSFcQHBkjk10kmmEADQoZWDtrwpiSt+GR0bJTeqe74s99yKS60+woNzZKV1ZPc5hFs32s3MQgflFhjsOKsd6i2L3H2+vi7OwSJCRfi8BjvpKPmpbc8OYTIBoWnVxaZWJekdOYop6rtbG7w70AADMSEiQQIBgAMzM2Qj8yTWFUYFx1fnp2gH2dp6OAq92irKi9xsLCy8fR2tYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAmZ+7bAAAAgHRSTlP+AP///ygR///////////P////sP9L/////47///////9w/////////////////////////////w7/////J////////wUOHwX//////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJLrRrsAAAbvSURBVHhe7Vtnc+M4DGUoObZKYrnEJY57nNgpm57s5rbeXu93///H3JBUIQFSkudsKTeT92FnJ+MRngA8EIRIslMySMn2XziB3Q0hzcumEFQODlt1siHUW4fTioGFlkBlujHbCeqHWg4aApXWhl4coXWA3YAIbM88Qwt5ARKYbuvtIxwCJ6gEdrfm/RhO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'
 try {
-    if (-not (Test-Path $IconPath)) { [IO.File]::WriteAllBytes($IconPath, [Convert]::FromBase64String($IconB64)) }
+    $icoBytes = [Convert]::FromBase64String($IconB64)
+    if (-not (Test-Path $IconPath) -or (Get-Item $IconPath).Length -ne $icoBytes.Length) { [IO.File]::WriteAllBytes($IconPath, $icoBytes) }
     # Versiunile vechi foloseau iconita Claude; o inlocuim si pentru scurtaturile deja fixate pe taskbar
     $oldIcon = Join-Path $Here 'claude.ico'
     if (Test-Path $oldIcon) { Copy-Item $IconPath $oldIcon -Force }
@@ -585,8 +586,8 @@ function Open-Terminal([string]$id) {
 $Styles = @'
 <Window.Resources>
   <Style x:Key="Accent" TargetType="Button">
-    <Setter Property="Foreground" Value="White"/>
-    <Setter Property="Background" Value="#D97757"/>
+    <Setter Property="Foreground" Value="#06231A"/>
+    <Setter Property="Background" Value="#37CF86"/>
     <Setter Property="FontSize" Value="13"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
     <Setter Property="Padding" Value="14,7"/>
@@ -606,7 +607,7 @@ $Styles = @'
     </Setter>
   </Style>
   <Style x:Key="Ghost" TargetType="Button" BasedOn="{StaticResource Accent}">
-    <Setter Property="Background" Value="#B03A3936"/>
+    <Setter Property="Background" Value="#B0243531"/>
     <Setter Property="Foreground" Value="#E8E6DF"/>
     <Setter Property="FontWeight" Value="Normal"/>
   </Style>
@@ -628,10 +629,10 @@ $MainXaml = @"
         Background="Transparent" ResizeMode="NoResize" WindowStartupLocation="CenterScreen" FontFamily="Segoe UI">
 $Styles
   <Grid Margin="14">
-  <Border Background="#1E1D1C" CornerRadius="14">
+  <Border Background="#101A18" CornerRadius="14">
     <Border.Effect><DropShadowEffect BlurRadius="22" ShadowDepth="0" Opacity="0.55"/></Border.Effect>
   </Border>
-  <Border Background="#1E1D1C" CornerRadius="14" BorderBrush="#3A3936" BorderThickness="1">
+  <Border Background="#101A18" CornerRadius="14" BorderBrush="#2C3D39" BorderThickness="1">
    <Grid x:Name="Root">
     <StackPanel Margin="18,16,18,18">
       <Grid x:Name="Header" Background="#00000000" Margin="0,0,0,14">
@@ -642,18 +643,18 @@ $Styles
         <Button x:Name="CloseBtn" Style="{StaticResource Icon}" Content="&#xE8BB;" ToolTip="$($T.close)"
                 HorizontalAlignment="Right" VerticalAlignment="Top"/>
       </Grid>
-      <Border x:Name="UpdBar" Visibility="Collapsed" BorderBrush="#66D97757" BorderThickness="1" CornerRadius="12" Margin="0,0,0,12">
+      <Border x:Name="UpdBar" Visibility="Collapsed" BorderBrush="#6637CF86" BorderThickness="1" CornerRadius="12" Margin="0,0,0,12">
         <Border.Background>
           <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-            <GradientStop Color="#F0452E24" Offset="0"/><GradientStop Color="#E02C2B29" Offset="1"/>
+            <GradientStop Color="#F01B3A2C" Offset="0"/><GradientStop Color="#E0192523" Offset="1"/>
           </LinearGradientBrush>
         </Border.Background>
         <StackPanel>
           <Grid Margin="12">
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
             <Grid Width="40" Height="40" Margin="0,0,12,0" VerticalAlignment="Center">
-              <Ellipse Fill="#33D97757"/>
-              <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="17" Foreground="#F2B89E" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              <Ellipse Fill="#3337CF86"/>
+              <TextBlock Text="&#xE896;" FontFamily="Segoe MDL2 Assets" FontSize="17" Foreground="#A8EBCB" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Grid>
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
               <TextBlock x:Name="UpdText" Foreground="#F5F4EE" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"/>
@@ -661,7 +662,7 @@ $Styles
             </StackPanel>
             <Button x:Name="UpdBtn" Grid.Column="2" Style="{StaticResource Accent}" Content="$($T.updBtn)" MinWidth="92" VerticalAlignment="Center" Margin="12,0,0,0"/>
           </Grid>
-          <ProgressBar x:Name="UpdProg" Visibility="Collapsed" IsIndeterminate="True" Height="3" Margin="12,0,12,10" BorderThickness="0" Background="#22FFFFFF" Foreground="#D97757"/>
+          <ProgressBar x:Name="UpdProg" Visibility="Collapsed" IsIndeterminate="True" Height="3" Margin="12,0,12,10" BorderThickness="0" Background="#22FFFFFF" Foreground="#37CF86"/>
         </StackPanel>
       </Border>
       <StackPanel x:Name="List"/>
@@ -682,7 +683,7 @@ $Styles
 "@
 
 $CardXaml = @"
-<Border $NS Background="#C42C2B29" BorderBrush="#33FFFFFF" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,8" Cursor="Hand">
+<Border $NS Background="#C4192523" BorderBrush="#33FFFFFF" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,8" Cursor="Hand">
   <Grid>
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
@@ -710,14 +711,14 @@ $DialogXaml = @"
 <Window $NS WindowStyle="None" AllowsTransparency="True" Background="Transparent" SizeToContent="WidthAndHeight"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False" FontFamily="Segoe UI">
 $Styles
-  <Border Background="#262624" CornerRadius="12" BorderBrush="#3A3936" BorderThickness="1" Padding="20" Width="330" Margin="12">
+  <Border Background="#14201E" CornerRadius="12" BorderBrush="#2C3D39" BorderThickness="1" Padding="20" Width="330" Margin="12">
     <Border.Effect><DropShadowEffect BlurRadius="18" ShadowDepth="0" Opacity="0.55"/></Border.Effect>
     <StackPanel>
       <TextBlock x:Name="T" Foreground="#F5F4EE" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,14"/>
       <TextBlock Text="$($T.nameLbl)" Foreground="#9C9A92" FontSize="12" Margin="0,0,0,4"/>
-      <TextBox x:Name="Box" FontSize="14" Padding="8,6" Background="#1F1E1D" Foreground="#F5F4EE" BorderBrush="#4A4945" CaretBrush="#F5F4EE"/>
+      <TextBox x:Name="Box" FontSize="14" Padding="8,6" Background="#0D1514" Foreground="#F5F4EE" BorderBrush="#4A4945" CaretBrush="#F5F4EE"/>
       <TextBlock Text="$($T.emailLbl)" Foreground="#9C9A92" FontSize="12" Margin="0,12,0,4"/>
-      <TextBox x:Name="Mail" FontSize="14" Padding="8,6" Background="#1F1E1D" Foreground="#F5F4EE" BorderBrush="#4A4945" CaretBrush="#F5F4EE"/>
+      <TextBox x:Name="Mail" FontSize="14" Padding="8,6" Background="#0D1514" Foreground="#F5F4EE" BorderBrush="#4A4945" CaretBrush="#F5F4EE"/>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
         <Button x:Name="Cancel" Style="{StaticResource Ghost}" Content="$($T.cancel)" IsCancel="True" Margin="0,0,8,0"/>
         <Button x:Name="Ok" Style="{StaticResource Accent}" Content="$($T.save)" IsDefault="True"/>
@@ -728,13 +729,13 @@ $Styles
 "@
 
 $bc      = New-Object System.Windows.Media.BrushConverter
-$Palette = @('#D97757', '#6A9BD8', '#7DB87C', '#B98AD8', '#D8B25E', '#5EC4C4')
+$Palette = @('#2FA36B', '#6A9BD8', '#D8A24E', '#B98AD8', '#E0788F', '#4FB6C2')
 $Green   = $bc.ConvertFromString('#4CC38A')
 $Grey    = $bc.ConvertFromString('#6B6A66')
 $Amber   = $bc.ConvertFromString('#E0A84E')
 $EmailFg = $bc.ConvertFromString('#C9C7BF')
-$CardBg  = $bc.ConvertFromString('#C42C2B29')
-$CardHov = $bc.ConvertFromString('#E03A3936')
+$CardBg  = $bc.ConvertFromString('#C4192523')
+$CardHov = $bc.ConvertFromString('#E0243531')
 
 $script:Window = [Windows.Markup.XamlReader]::Parse($MainXaml)
 try { if (Test-Path $IconPath) { $script:Window.Icon = [System.Windows.Media.Imaging.BitmapFrame]::Create([Uri]$IconPath) } } catch {}

@@ -33,13 +33,13 @@ except ImportError:  # pragma: no cover
     sys.exit(1)
 
 # ---------------------------------------------------------------- version and signed updates
-APP_VERSION = "1.5.2"
+APP_VERSION = "1.6.0"
 UPDATE_BASE = "https://raw.githubusercontent.com/anndrei1906/Multiple-Claude-Accounts/main/release/"
 UPDATE_PUBKEY_N = "roHMf05on69Ufnb1/c/6dXUzrSFsHfcOQUKgP8KPKCOMaTwCfNSA7ace1X85BBh6X0RzEkF1c/fLV12lUy9hyKJttB1qmkCtmozRRgxkLcX5iqVx/piHzTEJiry6hNe+z7OqmKdw3ayiepAm/WKymmEZXYT7o3087A93BOpTsopVde+/gx6jy1Mn+Gvw0ed/6Zv2fMP7rbctfDRQXhczsmveNEuj/gQDb1x4z8IT5QwQub6FXV6BMcqRWtWJzKqE9Q2OtNQY+CB9Hnr+wuN++0ByihxvfVLy5u6iVhyL7QyQI75hObmWJLjFl3fJkV6ALGwBM1U2eTj+xMzJbboSOk5MIFnQ9M+9HjNcSuWWtroVXo7BzxJEBIi3ctZUgWzc6locGpLwtmY51ndTUy5hO4zj4xPthLb/Y6JKSMNol3k8iKFJ2qpABvQqOAB9bM3tMV5pdtSbCKHjhXorLcmw80DlMO04bDyF+0CRkWGMTyM5VpwdEF4YI6BXaL6um3TP"
 UPDATE_PUBKEY_E = "AQAB"
 
 BRAND_PNG = ("iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAMAAAC6V+0/AAAC/VBMVEUAAAALQjwQh1IQl1FuulgNPjoRh2cLS0MOZU8Re2hIiEpqx2gMWU0Qd0YGfHoRhlUz2IZjpVILPToNVD4Temgzk2o3zIRYlU5WqlZNok97xlkNRDsPbWARdWUQiE0UlU0zakQyf1kyplguqlBazHVP14ZN5IwQaEIWh08YhFEZhWIZhGQWpFE0WFglWkA2bVs2dkQwhkku1YNSoU5UvFVT1YlC0INK04N/f39rrlN3ulZ0uVZpslVzt1ZyzG5mwWVn1nYLPTsLPjkRRj0ORD0NRDoMTzsZTEwRT0QPSEIXWT4ZWUwPWkAWYj0TYkQRYUESaFsUb2MXekYReEcQckEafG8VeGkXj1MVil4ehHAamFATl08TlVAfnU4A//8kSEgybUg8f0kie0Q2c0crjE82kVsilEw5kUsonk4ummQ/plEyoFAroE08tlU/v38yzH8rzH4szn8xzYA7z4UuzoA00YIw5o1VVVVFfkdCfEpMmUxalU1NlkpXnktNrVFKsFNfsFBasFBazXtfyW9YyHZfxm9MzHpY0XhL0odT7JFmmWZnpVBop1Fmu1VvtFt0tlR2v2Rsv2F1wWBpw2lhzoVm5oF//3+Rtm2A2mj//wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACg2a+DAAAA/3RSTlMA+/b894j7/fr9/fr89AaN+vzv+I0JLPsH8f6H/tayzL0LG/vv9v+RQ9AoT/8OSg6wvIoj/xJWmAJcMliQwwyJ/mzdOmi/2Qp3g00Uh88aWaR7NofKJ2E3aRk5QIKsAQeJJmH/HQ54n6whSGbG/wRC0/Rdt8dv/wOH/wqHocaBN7jKHzBUkKb7YokFNsQPZ6YcwTJjFf8CB/8BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACOdFLWAAABbUlEQVR4nD3K05YkQQAA0cjMclUX2px2j23P2rZt27atv90z+7DxeE+g60ug7/DtezMfef5mjPTQ0CV0Uyyj75iT0SbnGq0x//LNK2lWLRUr/jDgRO+Z//GSG2F4FVguEms54kTvPrvu09EwvD4BHFqZ2PCW+w/49Hue8VaYJs1GNlmxowwPT+W1uWevWuNcvEY72e2y8y48zk/zZaHxnddNYlvpkOokZ0eeMJ13vzHabCLboE2p2vkLj35p+dksLxYaSNnBLqXKPad5qGlTfHVdF2l0Tiyuqlarj8zwc1bTNGzb6KZLqv0cqOeyTGpRFGHbdqlKIFP7VP0cH3K5TCaDVSzaO+nq9ss95ax/Kuc4zh08z7JKKdit1F6ODw4OVCoVTNPzilv8PYYK+J8QpmltJmnIM6kTqWq1v7+3l3hcmN66HbYhpYzFrIQQ8ThCCHP1wZJh/NNFFAJdL6y55SeTySAItrWvLxR0Xf8LQ/s7r9aNCn8AAAAASUVORK5CYII=")
-ICON_PNG = ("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")
+ICON_PNG = ("iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAABgFBMVEUPHBkAAAAmpmjy+fVomdcQHBwbomEWKCdXuYpwo+UQIRwPHBkPHBkYoF4DBwcPHBklm2IssHCMst4PHBkZVTojk10VNypDZogXSDMlNTlahbZ2o9rY6ugAPQA6WHMcZUMed00Xm1tSeqaryOUOHBkKJSWVueSHzaus3MXL5tltwpkQHRojOEMjjVpKVlFei8BEtH6V07S44c3G2+sSJBIpQE0hdU1fwJF0gX1nnOB7yKOHr96vurXj7u0AMzMeX0I/AAAjLywzT2Vek9VxfnpgeYl3hIBgjcOAjYm81OnV3dre8ecAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAbffGHAAAAgHRSTlP+AP///xX//////8y3//+N////Nf///////////wT///////9FC///////e///////////Dv///////////wX/BP//////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACsE/jIAAAMxSURBVHhezVfXduIwEJVlIxk37AAGYwgtlPSyyWaTbO/l//9nj7pkDMHOS+6T4fhezdwZyRpgKYy0553QXwTmm4vGs1iY62gC7dPAB3vAD07balkp0A724EoEUkIItKrQCVo8CCbQCLyqAl5wS6lMoDofAOAvpECr8voEHs2CRNCuGr7AEReo5L8OnwnUDgCAtmWBkXVaNwNSyxGw6mcASA7Asvbq3y1oWMBa1M8AUIHGqxTwMMZGd3qF3wKlKWSHs0vHcS5nh5i1bH9yHkMYn0/6Gy1fInA2c5pNh6DZbPYAAJ0ulIjHBYlNgV7O2BS/MpB2E8WHMOmmhudFATzQ6I6Doz5nozBE/LGjKxQEJD+fz5e5c6f47mrlikh0hYLAjK8/twl+RKng3JDfx+KXloUpcMj5S8o/xkDYd0z/kApd5aQhgIV3H+jrP6NPzL/whPFt+zGkfyTj8j4QATyxtzMQs5jDtRBYcyNjGYIRwYBHcEDff68clAI3G5XQBTKRQU4F3kVvuWnhtYjgmqUA4aSslb/KFnhDCBfRuXA9EQKuiKBbJtBTPTTULYAQcRdPBB9CtkvM80ATcObDYeapFkbueji8ketDKFtB90AX+OY4WBOAaIrgVK3/vED+tMw8XkVSSHjluldQWLglBdEGjnNAXLyQfYjgirbicAV3mngmyvjHLCNyiacU/4QNpWUUjUSLqBoJuYJOwBQSuSGNTmQ5sJ1o2x++8FbW+bZNSxOLKpZsJtaGBN+jcQK1NmRYh9s3Ew1BBGDbfz1qoxkADUHtpZIDRRpm27+jfsEBgpMQ9tWhVjzSLpv6ghdRBz0WI1ihHUcawIPlgcQyx1EnuXcN3F/tOlQBAL2HB3WsDzBIpwhNQ0QRkmct/vKP690gNz4s3jhOxKchiceygJu7UeKsx86mWS9jn7bOhJ6u3UmnQN/+ecc4xcbLOE03yFtSqIbXccH4/NJL1kuveaPqo4ICu2i+8KpLpoVqpVPgl+36IYjrfs2BAwRyYvlYKwm/oWam2xpDE+OLsW9RfexjfDV4HlVqSJ/4ZwpYVru1p4bfknQtAjaA7gVjXi9M79XxH2XHNxHyWb/jAAAAAElFTkSuQmCC")
 
 IS_MAC = sys.platform == "darwin"
 HOME = os.path.expanduser("~")
@@ -110,21 +110,22 @@ T = {
 }
 
 # ---------------------------------------------------------------- colors
-BG = "#1E1D1C"
-CARD = "#2A2927"
-CARD_HOV = "#353431"
-BORDER = "#3A3936"
+BG = "#101A18"
+CARD = "#192523"
+CARD_HOV = "#22332F"
+BORDER = "#2C3D39"
 TEXT = "#F5F4EE"
 MUTED = "#9C9A92"
 EMAIL = "#C9C7BF"
-ACCENT = "#D97757"
-ACCENT_HOV = "#E38A6C"
+ACCENT = "#37CF86"
+ACCENT_HOV = "#5FDDA0"
 GREEN = "#4CC38A"
 GREY = "#6B6A66"
 AMBER = "#E0A84E"
 VIOLET = "#7A6BE0"
-LIGHT = "#F2B89E"
-PALETTE = ["#D97757", "#6A9BD8", "#7DB87C", "#B98AD8", "#D8B25E", "#5EC4C4"]
+LIGHT = "#A8EBCB"
+INK = "#06231A"
+PALETTE = ["#2FA36B", "#6A9BD8", "#D8A24E", "#B98AD8", "#E0788F", "#4FB6C2"]
 
 
 def _rgb(h):
@@ -616,7 +617,7 @@ class App:
         cv.create_rectangle(P + 2, ny + 1, P + 13, ny + 12, fill=ACCENT if on else CARD, outline=ACCENT if on else GREY,
                             tags=("ui", "notifybox"))
         if on:
-            cv.create_line(P + 4, ny + 7, P + 7, ny + 10, P + 11, ny + 4, fill="white", width=2, tags=("ui", "notifybox"))
+            cv.create_line(P + 4, ny + 7, P + 7, ny + 10, P + 11, ny + 4, fill=INK, width=2, tags=("ui", "notifybox"))
         cv.create_text(P + 20, ny, text=T["notify"], fill=MUTED, font=(self.family, 9), anchor="nw",
                        tags=("ui", "notifybox"))
         cv.tag_bind("notifybox", "<Enter>", lambda e: cv.configure(cursor="hand2"))
@@ -661,10 +662,10 @@ class App:
     def _update_bar(self, y):
         cv, P, W = self.cv, self.PAD, self.W
         m = self.update
-        round_rect(cv, P, y, W - P, y + self.BAR_H, 12, fill="#382A23", outline=blend(BG, ACCENT, 0.55), tags="ui")
+        round_rect(cv, P, y, W - P, y + self.BAR_H, 12, fill="#16302A", outline=blend(BG, ACCENT, 0.55), tags="ui")
         cy = y + self.BAR_H / 2
         ix = P + 34
-        cv.create_oval(ix - 20, cy - 20, ix + 20, cy + 20, fill=blend("#382A23", ACCENT, 0.25), outline="", tags="ui")
+        cv.create_oval(ix - 20, cy - 20, ix + 20, cy + 20, fill=blend("#16302A", ACCENT, 0.25), outline="", tags="ui")
         for pts in ((ix, cy - 8, ix, cy + 4), (ix - 5, cy - 1, ix, cy + 4, ix + 5, cy - 1), (ix - 7, cy + 9, ix + 7, cy + 9)):
             cv.create_line(*pts, fill=LIGHT, width=2, capstyle="round", tags="ui")
         bx2 = W - P - 12
@@ -680,7 +681,7 @@ class App:
                            anchor="w", width=room, tags="ui")
         btag = "updbtn"
         b = round_rect(cv, bx1, cy - 16, bx2, cy + 16, 9, fill=ACCENT, outline="", tags=("ui", btag))
-        self.upd_btn_text = cv.create_text((bx1 + bx2) / 2, cy, text=T["upd_btn"], fill="white", font=self.f_btn,
+        self.upd_btn_text = cv.create_text((bx1 + bx2) / 2, cy, text=T["upd_btn"], fill=INK, font=self.f_btn,
                                            tags=("ui", btag))
         cv.tag_bind(btag, "<Enter>", lambda e: (cv.itemconfig(b, fill=ACCENT_HOV), cv.configure(cursor="hand2")))
         cv.tag_bind(btag, "<Leave>", lambda e: (cv.itemconfig(b, fill=ACCENT), cv.configure(cursor="")))
@@ -720,7 +721,7 @@ class App:
         btag = "go_" + pid
         bx2, bx1 = W - P - 12, W - P - 108
         gob = round_rect(cv, bx1, cy - 16, bx2, cy + 16, 9, fill=ACCENT, outline="", tags=("ui", btag))
-        got = cv.create_text((bx1 + bx2) / 2, cy, text="", fill="white", font=self.f_btn, tags=("ui", btag))
+        got = cv.create_text((bx1 + bx2) / 2, cy, text="", fill=INK, font=self.f_btn, tags=("ui", btag))
         # edit (pencil)
         etag = "ed_" + pid
         ex = bx1 - 22
@@ -822,7 +823,7 @@ class App:
         entries = []
         for lbl, val in ((T["name_lbl"], name), (T["email_lbl"], email)):
             tk.Label(fr, text=lbl, bg=BG, fg=MUTED, font=self.f_small).pack(anchor="w", pady=(6, 3))
-            e = tk.Entry(fr, width=34, bg="#141413", fg=TEXT, insertbackground=TEXT, relief="flat",
+            e = tk.Entry(fr, width=34, bg="#0B1211", fg=TEXT, insertbackground=TEXT, relief="flat",
                          highlightthickness=1, highlightbackground=BORDER, highlightcolor=ACCENT,
                          font=(self.family, 13))
             e.insert(0, val)
@@ -841,7 +842,7 @@ class App:
         btns = tk.Frame(fr, bg=BG)
         btns.pack(anchor="e", pady=(16, 0))
         for text, bgc, cmd in ((T["cancel"], CARD_HOV, d.destroy), (T["save"], ACCENT, ok)):
-            b = tk.Label(btns, text=text, bg=bgc, fg="white" if bgc == ACCENT else TEXT,
+            b = tk.Label(btns, text=text, bg=bgc, fg=INK if bgc == ACCENT else TEXT,
                          font=self.f_btn if bgc == ACCENT else self.f_small, padx=16, pady=7, cursor="hand2")
             b.pack(side="left", padx=(8, 0))
             b.bind("<ButtonRelease-1>", lambda e, c=cmd: c())

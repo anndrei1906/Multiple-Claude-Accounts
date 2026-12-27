@@ -53,7 +53,7 @@ It installs `python3-tk` if needed (asks for your password), then adds **VAL Acc
 
 ## Use
 - **Open / Switch**: starts the account, or brings its window to the front if it is already running.
-- **Terminal icon**: opens Claude Code with that account, in its own config folder (`~/.claude-cont2` and so on). The first time, sign in there with `/login`. The main account uses your normal `~/.claude`.
+- **Terminal icon**: opens Claude Code with that account, in its own config folder (`~/.claude-cont2` and so on). The first time, sign in there with `/login`. The main account uses your normal `~/.claude`. On Windows it uses Windows Terminal if you have it, which shows all symbols correctly; the classic console shows some as small boxes.
 - **Keys 1-9** open the account at that position; **Ctrl+1-9** open it in a terminal.
 - **✎**: set the account's name and email.
 - **+ Add account**: creates a new profile and opens it so you can sign in with another account.

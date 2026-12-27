@@ -1,26 +1,26 @@
 {
   "app": "claude-accounts",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "date": "2026-12-27",
   "notes": {
-    "ro": "Aplicația se numește acum VAL Accounts. Conturile rămân neschimbate.",
-    "en": "The app is now called VAL Accounts. Your accounts stay as they are."
+    "ro": "Terminalul nu mai îngheață la click.",
+    "en": "The terminal no longer freezes when you click in it."
   },
   "files": {
     "windows": {
       "file": "switcher.ps1",
-      "sha256": "cac5ca46e75e5fb165e012c00ba5c9aa20f433f922103bb3d56c21b072fd6692",
-      "size": 61129
+      "sha256": "2ae266fe6adc434b8a7f62b90af027d9f713c1f8e5652260f00f0e99c61c8b96",
+      "size": 62534
     },
     "maclinux": {
       "file": "claude_accounts.py",
-      "sha256": "6ebd9acd66ec88147fcc719b63506eabccf14a4eb2c3b7793751d44a7cd2f60d",
+      "sha256": "0f15626455fb85c60c1eb614ef58a7d1ac870d5a080b8f7cc9ba174e648701a3",
       "size": 44349
     },
     "zip": {
       "file": "VAL-Accounts.zip",
-      "sha256": "dc169b57e6b49fe082d87008d49fe0d83e501f8864371f2f230806fa7b05b7e6",
-      "size": 472934
+      "sha256": "570c6c7725f71fb68a7fc17a90cc8ada7d8c2b7735dec585c54ed558844912e5",
+      "size": 473470
     }
   }
 }

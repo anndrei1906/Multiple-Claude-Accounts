@@ -1,10 +1,32 @@
 ﻿# VAL Accounts - switch between several Claude Desktop accounts on Windows.
 # Created by Virtuos Art Lab SRL. Unofficial tool, not affiliated with Anthropic. MIT License.
-param([switch]$CheckUpdate)   # -CheckUpdate: verificare in fundal, fara fereastra
+param(
+    [switch]$CheckUpdate,                                  # verificare in fundal, fara fereastra
+    [string]$RunCode, [string]$CodeDir, [string]$TabTitle  # porneste Claude Code in fereastra de terminal curenta
+)
 $ErrorActionPreference = 'Stop'
 
+# ---------- Fereastra de terminal pentru Claude Code ----------
+if ($RunCode) {
+    $ErrorActionPreference = 'Continue'
+    if ($CodeDir) { $env:CLAUDE_CONFIG_DIR = $CodeDir }
+    try { if ($TabTitle) { $Host.UI.RawUI.WindowTitle = $TabTitle } } catch {}
+    try {
+        # Consola clasica Windows ingheata programul la un click in fereastra (QuickEdit). Oprim asta doar aici.
+        $k = Add-Type -Name Con -Namespace ValAcc -PassThru -MemberDefinition @'
+[DllImport("kernel32.dll")] public static extern IntPtr GetStdHandle(int n);
+[DllImport("kernel32.dll")] public static extern bool GetConsoleMode(IntPtr h, out uint m);
+[DllImport("kernel32.dll")] public static extern bool SetConsoleMode(IntPtr h, uint m);
+'@
+        $h = $k::GetStdHandle(-10); $m = [uint32]0
+        if ($k::GetConsoleMode($h, [ref]$m)) { [void]$k::SetConsoleMode($h, [uint32](($m -band 0xFFFFFFBFL) -bor 0x80)) }
+    } catch {}
+    & $RunCode
+    return
+}
+
 # ---------- Versiune si actualizari semnate ----------
-$AppVersion = '1.5.0'
+$AppVersion = '1.5.1'
 $UpdateBase      = 'https://raw.githubusercontent.com/anndrei1906/Multiple-Claude-Accounts/main/release/'
 $UPDATE_PUBKEY_N = 'roHMf05on69Ufnb1/c/6dXUzrSFsHfcOQUKgP8KPKCOMaTwCfNSA7ace1X85BBh6X0RzEkF1c/fLV12lUy9hyKJttB1qmkCtmozRRgxkLcX5iqVx/piHzTEJiry6hNe+z7OqmKdw3ayiepAm/WKymmEZXYT7o3087A93BOpTsopVde+/gx6jy1Mn+Gvw0ed/6Zv2fMP7rbctfDRQXhczsmveNEuj/gQDb1x4z8IT5QwQub6FXV6BMcqRWtWJzKqE9Q2OtNQY+CB9Hnr+wuN++0ByihxvfVLy5u6iVhyL7QyQI75hObmWJLjFl3fJkV6ALGwBM1U2eTj+xMzJbboSOk5MIFnQ9M+9HjNcSuWWtroVXo7BzxJEBIi3ctZUgWzc6locGpLwtmY51ndTUy5hO4zj4xPthLb/Y6JKSMNol3k8iKFJ2qpABvQqOAB9bM3tMV5pdtSbCKHjhXorLcmw80DlMO04bDyF+0CRkWGMTyM5VpwdEF4YI6BXaL6um3TP'
 $UPDATE_PUBKEY_E = 'AQAB'
@@ -543,16 +565,20 @@ function Open-Terminal([string]$id) {
     }
     $title = ((Get-DisplayName $id) -replace '[^\p{L}\p{Nd} ._-]', '').Trim()
     # CLAUDE_CONFIG_DIR e metoda documentata de Anthropic pentru conturi paralele. Contul principal foloseste ~/.claude.
-    $prev = $env:CLAUDE_CONFIG_DIR
+    $a = "-NoLogo -NoProfile -NoExit -ExecutionPolicy Bypass -File `"$PSCommandPath`" -RunCode `"$exe`" -TabTitle `"$title - Claude Code`""
     try {
         if ($id -ne 'Main') {
             $dir = Get-CodeDir $id
             New-Item -ItemType Directory -Force -Path $dir | Out-Null
-            $env:CLAUDE_CONFIG_DIR = $dir
+            $a += " -CodeDir `"$dir`""
         }
-        Start-Process -FilePath "$env:WINDIR\System32\cmd.exe" -ArgumentList "/k `"title $title - Claude Code & `"$exe`"`"" -WorkingDirectory $env:USERPROFILE
+        if (Get-Command 'wt.exe' -ErrorAction SilentlyContinue) {
+            # Windows Terminal, daca exista: afiseaza corect toate simbolurile
+            Start-Process -FilePath 'wt.exe' -ArgumentList "new-tab --title `"$title - Claude Code`" -d `"$env:USERPROFILE`" `"$PsExe`" $a"
+        } else {
+            Start-Process -FilePath $PsExe -ArgumentList $a -WorkingDirectory $env:USERPROFILE
+        }
     } catch { Log "terminal: $($_.Exception.Message)" }
-    finally { $env:CLAUDE_CONFIG_DIR = $prev }
 }
 
 # ---------- Interfata ----------

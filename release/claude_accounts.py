@@ -1,0 +1,726 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Claude Accounts / Conturi Claude
+Switch between several Claude Desktop accounts on macOS and Linux.
+Each extra account runs Claude Desktop with its own profile folder (--user-data-dir).
+
+Unofficial tool, not affiliated with Anthropic. MIT License.
+"""
+import base64
+import glob
+import hashlib
+import json
+import locale
+import math
+import os
+import random
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import urllib.request
+
+try:
+    import tkinter as tk
+    from tkinter import font as tkfont
+except ImportError:  # pragma: no cover
+    sys.stderr.write("tkinter is missing. Ubuntu/Debian: sudo apt install python3-tk\n"
+                     "macOS (Homebrew Python): brew install python-tk\n")
+    sys.exit(1)
+
+# ---------------------------------------------------------------- version and signed updates
+APP_VERSION = "1.1.0"
+UPDATE_BASE = "https://raw.githubusercontent.com/anndrei1906/Multiple-Claude-Accounts/main/release/"
+UPDATE_PUBKEY_N = "roHMf05on69Ufnb1/c/6dXUzrSFsHfcOQUKgP8KPKCOMaTwCfNSA7ace1X85BBh6X0RzEkF1c/fLV12lUy9hyKJttB1qmkCtmozRRgxkLcX5iqVx/piHzTEJiry6hNe+z7OqmKdw3ayiepAm/WKymmEZXYT7o3087A93BOpTsopVde+/gx6jy1Mn+Gvw0ed/6Zv2fMP7rbctfDRQXhczsmveNEuj/gQDb1x4z8IT5QwQub6FXV6BMcqRWtWJzKqE9Q2OtNQY+CB9Hnr+wuN++0ByihxvfVLy5u6iVhyL7QyQI75hObmWJLjFl3fJkV6ALGwBM1U2eTj+xMzJbboSOk5MIFnQ9M+9HjNcSuWWtroVXo7BzxJEBIi3ctZUgWzc6locGpLwtmY51ndTUy5hO4zj4xPthLb/Y6JKSMNol3k8iKFJ2qpABvQqOAB9bM3tMV5pdtSbCKHjhXorLcmw80DlMO04bDyF+0CRkWGMTyM5VpwdEF4YI6BXaL6um3TP"
+UPDATE_PUBKEY_E = "AQAB"
+
+IS_MAC = sys.platform == "darwin"
+HOME = os.path.expanduser("~")
+BASE = (os.path.join(HOME, "Library", "Application Support") if IS_MAC
+        else os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config"))
+CONFIG = os.path.join(BASE, "Claude-Accounts.json")
+PROFILE_RE = re.compile(r"^Claude-(Cont\d+)$")
+
+
+# ---------------------------------------------------------------- language
+def _is_romanian():
+    vals = [os.environ.get(k, "") for k in ("LC_ALL", "LC_MESSAGES", "LANG", "LANGUAGE")]
+    try:
+        vals.append(locale.getlocale()[0] or "")
+    except Exception:
+        pass
+    if IS_MAC:
+        try:
+            out = subprocess.run(["defaults", "read", "-g", "AppleLanguages"],
+                                 capture_output=True, text=True, timeout=2).stdout
+            first = re.findall(r'"?([A-Za-z]{2})[-_A-Za-z]*"?', out)
+            if first:
+                vals.insert(0, first[0])
+        except Exception:
+            pass
+    for v in vals:
+        if v:
+            return v.lower().startswith("ro")
+    return False
+
+
+RO = _is_romanian()
+T = {
+    "app": "Conturi Claude" if RO else "Claude Accounts",
+    "subtitle": "Alege contul în care vrei să lucrezi" if RO else "Pick the account you want to work in",
+    "add": "+   Adaugă cont" if RO else "+   Add account",
+    "main": "Cont principal" if RO else "Main account",
+    "acc": "Cont" if RO else "Account",
+    "main_tag": "profil principal" if RO else "main profile",
+    "open": "Deschide" if RO else "Open",
+    "switch": "Comută" if RO else "Switch",
+    "on": "Deschis" if RO else "Running",
+    "off": "Închis" if RO else "Not running",
+    "add_email": "Adaugă email-ul" if RO else "Add the email",
+    "not_signed": "Neconectat încă" if RO else "Not signed in yet",
+    "other": "alt cont logat, verifică" if RO else "different account signed in, check",
+    "edit": "Editează contul" if RO else "Edit account",
+    "new": "Cont nou" if RO else "New account",
+    "name_lbl": "Nume (ex.: Muncă, Personal)" if RO else "Name (e.g. Work, Personal)",
+    "email_lbl": "Email-ul contului" if RO else "Account email",
+    "cancel": "Anulează" if RO else "Cancel",
+    "save": "Salvează" if RO else "Save",
+    "no_claude": ("Nu am găsit aplicația Claude Desktop instalată." if RO
+                  else "Claude Desktop does not seem to be installed."),
+    "upd_avail": "Versiune nouă disponibilă: %s" if RO else "New version available: %s",
+    "upd_btn": "Actualizează" if RO else "Update",
+    "updating": "Se actualizează..." if RO else "Updating...",
+    "upd_fail": "Actualizarea a eșuat: %s" if RO else "Update failed: %s",
+}
+
+# ---------------------------------------------------------------- colors
+BG = "#1E1D1C"
+CARD = "#2A2927"
+CARD_HOV = "#353431"
+BORDER = "#3A3936"
+TEXT = "#F5F4EE"
+MUTED = "#9C9A92"
+EMAIL = "#C9C7BF"
+ACCENT = "#D97757"
+ACCENT_HOV = "#E38A6C"
+GREEN = "#4CC38A"
+GREY = "#6B6A66"
+AMBER = "#E0A84E"
+VIOLET = "#7A6BE0"
+LIGHT = "#F2B89E"
+PALETTE = ["#D97757", "#6A9BD8", "#7DB87C", "#B98AD8", "#D8B25E", "#5EC4C4"]
+
+
+def _rgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def blend(c1, c2, a):
+    """Mix color c2 over c1 with opacity a (Tk has no alpha)."""
+    a = max(0.0, min(1.0, a))
+    r1, g1, b1 = _rgb(c1)
+    r2, g2, b2 = _rgb(c2)
+    return "#%02x%02x%02x" % (round(r1 + (r2 - r1) * a), round(g1 + (g2 - g1) * a), round(b1 + (b2 - b1) * a))
+
+
+# ---------------------------------------------------------------- Claude app
+def find_mac_app():
+    for p in ("/Applications/Claude.app", os.path.join(HOME, "Applications", "Claude.app")):
+        if os.path.isdir(p):
+            return p
+    try:
+        out = subprocess.run(["mdfind", "kMDItemCFBundleIdentifier == 'com.anthropic.claudefordesktop'"],
+                             capture_output=True, text=True, timeout=3).stdout.strip().splitlines()
+        if out:
+            return out[0]
+    except Exception:
+        pass
+    return None
+
+
+def find_linux_exe():
+    for n in ("claude-desktop", "claude-desktop-unofficial"):
+        p = shutil.which(n)
+        if p:
+            return p
+    for p in ("/usr/bin/claude-desktop", "/opt/Claude/claude-desktop", "/usr/lib/claude-desktop/claude-desktop"):
+        if os.path.exists(p):
+            return p
+    return None
+
+
+MAC_APP = find_mac_app() if IS_MAC else None
+LINUX_EXE = None if IS_MAC else find_linux_exe()
+
+
+def profile_dir(pid):
+    return os.path.join(BASE, "Claude" if pid == "Main" else "Claude-" + pid)
+
+
+def list_profiles():
+    ids = []
+    try:
+        for name in os.listdir(BASE):
+            m = PROFILE_RE.match(name)
+            if m and os.path.isdir(os.path.join(BASE, name)):
+                ids.append(m.group(1))
+    except OSError:
+        pass
+    ids.sort(key=lambda s: int(re.sub(r"\D", "", s) or 0))
+    return ["Main"] + ids
+
+
+def running_profiles():
+    try:
+        cmd = ["ps", "-axo", "command="] if IS_MAC else ["ps", "-eo", "args="]
+        out = subprocess.run(cmd, capture_output=True, text=True, timeout=3).stdout
+    except Exception:
+        return set()
+    res = set()
+    for line in out.splitlines():
+        if "--type=" in line or "claude_accounts" in line:
+            continue
+        if IS_MAC:
+            if "/Claude.app/Contents/MacOS/Claude" not in line:
+                continue
+        elif "claude-desktop" not in line.lower():
+            continue
+        m = re.search(r"Claude-(Cont\d+)", line)
+        res.add(m.group(1) if m else "Main")
+    return res
+
+
+def account_uuid(pid):
+    path = os.path.join(profile_dir(pid), "config.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            t = f.read()
+    except OSError:
+        return ""
+    for key in ("lastKnownAccountUuid", "accountUuid"):
+        m = re.search(r'"%s"\s*:\s*"([0-9a-fA-F-]{36})"' % key, t)
+        if m:
+            return m.group(1)
+    return ""
+
+
+def launch(pid):
+    """Open the account. If it is already running, Claude brings its window to the front."""
+    args = []
+    if pid != "Main":
+        d = profile_dir(pid)
+        os.makedirs(d, exist_ok=True)
+        args = ["--user-data-dir=" + d]
+    try:
+        if IS_MAC:
+            if not MAC_APP:
+                return False
+            cmd = ["open", "-a", MAC_APP] if not args else ["open", "-n", "-a", MAC_APP, "--args"] + args
+        else:
+            if not LINUX_EXE:
+                return False
+            cmd = [LINUX_EXE] + args
+        subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        return True
+    except Exception:
+        return False
+
+
+# ---------------------------------------------------------------- updates
+_DIGEST_INFO_SHA256 = bytes.fromhex("3031300d060960864801650304020105000420")
+
+
+def _vt(v):
+    try:
+        return tuple(int(x) for x in str(v).split("."))
+    except ValueError:
+        return (0,)
+
+
+def fetch(url, timeout=10):
+    url += ("&" if "?" in url else "?") + "t=%d" % int(time.time())
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "claude-accounts/" + APP_VERSION})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.read()
+    except Exception:
+        # Some Python builds on macOS have no CA certificates: fall back to the system curl.
+        out = subprocess.run(["curl", "-fsSL", "--max-time", str(timeout), url], capture_output=True, timeout=timeout + 5)
+        if out.returncode != 0:
+            raise IOError("download failed")
+        return out.stdout
+
+
+def verify_signature(data, sig):
+    """RSA PKCS#1 v1.5 with SHA-256, checked against the public key built into this file."""
+    n = int.from_bytes(base64.b64decode(UPDATE_PUBKEY_N), "big")
+    e = int.from_bytes(base64.b64decode(UPDATE_PUBKEY_E), "big")
+    k = (n.bit_length() + 7) // 8
+    if len(sig) != k or int.from_bytes(sig, "big") >= n:
+        return False
+    t = _DIGEST_INFO_SHA256 + hashlib.sha256(data).digest()
+    expected = b"\x00\x01" + b"\xff" * (k - len(t) - 3) + b"\x00" + t
+    got = pow(int.from_bytes(sig, "big"), e, n).to_bytes(k, "big")
+    return hashlib.sha256(got).digest() == hashlib.sha256(expected).digest()
+
+
+def check_update():
+    """Returns the signed manifest if a newer version is published, else None."""
+    if "OWNER/REPO" in UPDATE_BASE or UPDATE_PUBKEY_N == "PUBKEY_MODULUS":
+        return None
+    try:
+        data = fetch(UPDATE_BASE + "version.json")
+        sig = base64.b64decode(fetch(UPDATE_BASE + "version.json.sig").strip())
+        if not verify_signature(data, sig):
+            return None
+        m = json.loads(data.decode("utf-8"))
+        if m.get("app") != "claude-accounts" or "maclinux" not in m.get("files", {}):
+            return None
+        return m if _vt(m.get("version")) > _vt(APP_VERSION) else None
+    except Exception:
+        return None
+
+
+def install_update(manifest):
+    f = manifest["files"]["maclinux"]
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", f["file"]):
+        raise ValueError("invalid file name")
+    data = fetch(UPDATE_BASE + f["file"], timeout=30)
+    if hashlib.sha256(data).hexdigest() != f["sha256"].lower():
+        raise ValueError("SHA-256 mismatch")
+    target = os.path.abspath(__file__)
+    tmp = target + ".new"
+    with open(tmp, "wb") as fh:
+        fh.write(data)
+    os.chmod(tmp, 0o755)
+    try:
+        shutil.copy2(target, target + ".bak")
+    except OSError:
+        pass
+    os.replace(tmp, target)
+    return target
+
+# ---------------------------------------------------------------- data
+def load_accounts():
+    try:
+        with open(CONFIG, encoding="utf-8") as f:
+            data = json.load(f)
+        return {k: {"name": v.get("name", ""), "email": v.get("email", ""), "uuid": v.get("uuid", "")}
+                for k, v in data.get("accounts", {}).items()}
+    except Exception:
+        return {}
+
+
+def save_accounts(acc):
+    try:
+        os.makedirs(BASE, exist_ok=True)
+        with open(CONFIG, "w", encoding="utf-8") as f:
+            json.dump({"accounts": acc}, f, ensure_ascii=False, indent=2)
+    except OSError:
+        pass
+
+
+# ---------------------------------------------------------------- UI
+def pick_font():
+    fams = set(tkfont.families())
+    for f in ("SF Pro Text", "Helvetica Neue", "Inter", "Ubuntu", "Cantarell", "Noto Sans", "DejaVu Sans"):
+        if f in fams:
+            return f
+    return tkfont.nametofont("TkDefaultFont").actual()["family"]
+
+
+def round_rect(cv, x1, y1, x2, y2, r, **kw):
+    pts = [x1 + r, y1, x2 - r, y1, x2, y1, x2, y1 + r, x2, y2 - r, x2, y2,
+           x2 - r, y2, x1 + r, y2, x1, y2, x1, y2 - r, x1, y1 + r, x1, y1]
+    return cv.create_polygon(pts, smooth=True, **kw)
+
+
+class Particle:
+    __slots__ = ("x", "y", "vx", "vy", "r", "ph", "core")
+
+
+class App:
+    W = 420
+    PAD = 18
+    HEAD = 70
+    CARD_H = 78
+    GAP = 10
+    ADD_H = 44
+    BAR_H = 58
+
+    def __init__(self):
+        self.root = tk.Tk(className="claude-accounts")
+        self.root.title(T["app"])
+        self.root.configure(bg=BG)
+        self.root.resizable(False, False)
+        self.family = pick_font()
+        self.f_title = (self.family, 18, "bold")
+        self.f_sub = (self.family, 11)
+        self.f_name = (self.family, 13, "bold")
+        self.f_small = (self.family, 11)
+        self.f_btn = (self.family, 12, "bold")
+        self.accounts = load_accounts()
+        self.cards = {}
+        self.update = None
+        self._upd_result = None
+        self.t = 0.0
+        self.cv = tk.Canvas(self.root, width=self.W, height=300, bg=BG, highlightthickness=0, bd=0)
+        self.cv.pack()
+        self._set_icon()
+        self.build()
+        self._init_fx()
+        self.root.bind("<Escape>", lambda e: self.root.destroy())
+        self.root.after(33, self.animate)
+        self.root.after(3000, self.refresh_loop)
+        threading.Thread(target=lambda: setattr(self, "_upd_result", ("done", check_update())), daemon=True).start()
+        self.root.after(500, self._poll_update)
+        if not (MAC_APP if IS_MAC else LINUX_EXE):
+            self.cv.create_text(self.W / 2, self.H - 8, text=T["no_claude"], fill=AMBER, font=self.f_small, anchor="s", tags="warn")
+
+    def _set_icon(self):
+        if IS_MAC:
+            return
+        cands = sorted(glob.glob("/usr/share/icons/hicolor/*/apps/claude*.png"),
+                       key=lambda p: int(re.search(r"/(\d+)x\d+/", p).group(1)) if re.search(r"/(\d+)x\d+/", p) else 0)
+        cands += glob.glob("/usr/share/pixmaps/claude*.png")
+        for p in reversed(cands):
+            try:
+                self._icon = tk.PhotoImage(file=p)
+                self.root.iconphoto(True, self._icon)
+                return
+            except Exception:
+                continue
+
+    def acc(self, pid):
+        return self.accounts.setdefault(pid, {"name": "", "email": "", "uuid": ""})
+
+    def display_name(self, pid):
+        a = self.acc(pid)
+        if a["name"]:
+            return a["name"]
+        return T["main"] if pid == "Main" else re.sub(r"^Cont", T["acc"] + " ", pid)
+
+    # ------------------------------------------------ layout
+    def build(self):
+        cv = self.cv
+        cv.delete("ui")
+        self.cards = {}
+        ids = list_profiles()
+        bar = (self.BAR_H + self.GAP) if self.update else 0
+        self.H = self.PAD + self.HEAD + bar + len(ids) * (self.CARD_H + self.GAP) + self.ADD_H + self.PAD + 14
+        cv.configure(height=self.H)
+        P, W = self.PAD, self.W
+        cv.create_text(P, P + 4, text=T["app"], fill=TEXT, font=self.f_title, anchor="nw", tags="ui")
+        cv.create_text(P, P + 36, text=T["subtitle"], fill=MUTED, font=self.f_sub, anchor="nw", tags="ui")
+        y = P + self.HEAD
+        if self.update:
+            self._update_bar(y)
+            y += self.BAR_H + self.GAP
+        for i, pid in enumerate(ids):
+            self._card(pid, i, y)
+            y += self.CARD_H + self.GAP
+        tag = "addbtn"
+        bg = round_rect(cv, P, y, W - P, y + self.ADD_H, 10, fill=CARD, outline=BORDER, tags=("ui", tag))
+        cv.create_text(W / 2, y + self.ADD_H / 2, text=T["add"], fill=TEXT, font=self.f_small, tags=("ui", tag))
+        cv.tag_bind(tag, "<Enter>", lambda e: (cv.itemconfig(bg, fill=CARD_HOV), cv.configure(cursor="hand2")))
+        cv.tag_bind(tag, "<Leave>", lambda e: (cv.itemconfig(bg, fill=CARD), cv.configure(cursor="")))
+        cv.tag_bind(tag, "<ButtonRelease-1>", lambda e: self.add_account())
+        cv.create_text(W - P - 2, y + self.ADD_H + 10, text="v" + APP_VERSION, fill=GREY,
+                       font=(self.family, 9), anchor="ne", tags="ui")
+        self.update_status()
+
+    # ------------------------------------------------ update bar
+    def _poll_update(self):
+        if self._upd_result is None:
+            self.root.after(500, self._poll_update)
+            return
+        if self._upd_result[1]:
+            self.update = self._upd_result[1]
+            self.build()
+
+    def _update_bar(self, y):
+        cv, P, W = self.cv, self.PAD, self.W
+        m = self.update
+        round_rect(cv, P, y, W - P, y + self.BAR_H, 10, fill="#382A23", outline=ACCENT, tags="ui")
+        notes = (m.get("notes") or {}).get("ro" if RO else "en") or ""
+        self.upd_text = cv.create_text(P + 14, y + (18 if notes else self.BAR_H / 2), text=T["upd_avail"] % m["version"],
+                                       fill=TEXT, font=(self.family, 12, "bold"), anchor="w", tags="ui",
+                                       width=W - 2 * P - 150)
+        if notes:
+            cv.create_text(P + 14, y + 39, text=notes[:80], fill=EMAIL, font=(self.family, 10), anchor="w",
+                           tags="ui", width=W - 2 * P - 150)
+        bx2, bx1, cy = W - P - 10, W - P - 130, y + self.BAR_H / 2
+        btag = "updbtn"
+        b = round_rect(cv, bx1, cy - 16, bx2, cy + 16, 9, fill=ACCENT, outline="", tags=("ui", btag))
+        self.upd_btn_text = cv.create_text((bx1 + bx2) / 2, cy, text=T["upd_btn"], fill="white", font=self.f_btn,
+                                           tags=("ui", btag))
+        cv.tag_bind(btag, "<Enter>", lambda e: (cv.itemconfig(b, fill=ACCENT_HOV), cv.configure(cursor="hand2")))
+        cv.tag_bind(btag, "<Leave>", lambda e: (cv.itemconfig(b, fill=ACCENT), cv.configure(cursor="")))
+        cv.tag_bind(btag, "<ButtonRelease-1>", lambda e: self._do_update())
+
+    def _do_update(self):
+        if getattr(self, "_updating", False):
+            return
+        self._updating = True
+        self.cv.itemconfig(self.upd_btn_text, text=T["updating"])
+        self.root.update_idletasks()
+        try:
+            target = install_update(self.update)
+        except Exception as ex:
+            self._updating = False
+            self.cv.itemconfig(self.upd_text, text=T["upd_fail"] % ex)
+            self.cv.itemconfig(self.upd_btn_text, text=T["upd_btn"])
+            return
+        self.root.destroy()
+        os.execv(sys.executable, [sys.executable, target])
+
+    def _card(self, pid, i, y):
+        cv, P, W, H = self.cv, self.PAD, self.W, self.CARD_H
+        tag = "card_" + pid
+        bg = round_rect(cv, P, y, W - P, y + H, 12, fill=CARD, outline=BORDER, tags=("ui", tag))
+        name = self.display_name(pid)
+        cx, cy = P + 34, y + H / 2
+        cv.create_oval(cx - 20, cy - 20, cx + 20, cy + 20, fill=PALETTE[i % len(PALETTE)], outline="", tags=("ui", tag))
+        cv.create_text(cx, cy, text=name[:1].upper(), fill="white", font=(self.family, 15, "bold"), tags=("ui", tag))
+        tx = P + 66
+        cv.create_text(tx, y + 14, text=name, fill=TEXT, font=self.f_name, anchor="nw", tags=("ui", tag))
+        em = cv.create_text(tx, y + 35, text="", fill=EMAIL, font=self.f_small, anchor="nw", tags=("ui", tag))
+        dot = cv.create_oval(tx, y + 58, tx + 7, y + 65, fill=GREY, outline="", tags=("ui", tag))
+        st = cv.create_text(tx + 13, y + 61, text="", fill=MUTED, font=(self.family, 10), anchor="w", tags=("ui", tag))
+        # go button
+        btag = "go_" + pid
+        bx2, bx1 = W - P - 12, W - P - 108
+        gob = round_rect(cv, bx1, cy - 16, bx2, cy + 16, 9, fill=ACCENT, outline="", tags=("ui", btag))
+        got = cv.create_text((bx1 + bx2) / 2, cy, text="", fill="white", font=self.f_btn, tags=("ui", btag))
+        # edit (pencil)
+        etag = "ed_" + pid
+        ex = bx1 - 22
+        cv.create_text(ex, cy, text="✎", fill=MUTED, font=(self.family, 15), tags=("ui", etag))
+
+        def hover(on):
+            cv.itemconfig(bg, fill=CARD_HOV if on else CARD)
+            cv.configure(cursor="hand2" if on else "")
+
+        for t_ in (tag, btag, etag):
+            cv.tag_bind(t_, "<Enter>", lambda e: hover(True))
+            cv.tag_bind(t_, "<Leave>", lambda e: hover(False))
+        cv.tag_bind(btag, "<Enter>", lambda e: (hover(True), cv.itemconfig(gob, fill=ACCENT_HOV)), add="+")
+        cv.tag_bind(btag, "<Leave>", lambda e: cv.itemconfig(gob, fill=ACCENT), add="+")
+        cv.tag_bind(tag, "<ButtonRelease-1>", lambda e: self.open(pid))
+        cv.tag_bind(btag, "<ButtonRelease-1>", lambda e: self.open(pid))
+        cv.tag_bind(etag, "<ButtonRelease-1>", lambda e: self.edit(pid, T["edit"]))
+        self.cards[pid] = {"em": em, "dot": dot, "st": st, "go": got}
+
+    # ------------------------------------------------ status
+    def update_status(self):
+        run = running_profiles()
+        changed = False
+        for pid, c in self.cards.items():
+            on = pid in run
+            tag = T["main_tag"] if pid == "Main" else pid
+            self.cv.itemconfig(c["dot"], fill=GREEN if on else GREY)
+            self.cv.itemconfig(c["st"], text="%s  ·  %s" % (T["on"] if on else T["off"], tag))
+            self.cv.itemconfig(c["go"], text=T["switch"] if on else T["open"])
+            a = self.acc(pid)
+            cur = account_uuid(pid)
+            if not a["email"]:
+                txt = T["add_email"] if (cur or pid == "Main") else T["not_signed"]
+                self.cv.itemconfig(c["em"], text=txt, fill=GREY, font=(self.family, 11, "italic"))
+                continue
+            if not a["uuid"] and cur:
+                a["uuid"] = cur
+                changed = True
+            if a["uuid"] and cur and a["uuid"] != cur:
+                self.cv.itemconfig(c["em"], text="%s  ·  %s" % (a["email"], T["other"]), fill=AMBER, font=self.f_small)
+            else:
+                self.cv.itemconfig(c["em"], text=a["email"], fill=EMAIL, font=self.f_small)
+        if changed:
+            save_accounts(self.accounts)
+
+    def refresh_loop(self):
+        if len(list_profiles()) != len(self.cards):
+            self.build()
+        else:
+            self.update_status()
+        self.root.after(3000, self.refresh_loop)
+
+    def open(self, pid):
+        launch(pid)
+        self.root.after(1500, self.update_status)
+
+    # ------------------------------------------------ dialogs
+    def edit(self, pid, title):
+        res = self.dialog(title, self.display_name(pid), self.acc(pid)["email"])
+        if not res:
+            return False
+        a = self.acc(pid)
+        a["name"], a["email"], a["uuid"] = res[0], res[1], account_uuid(pid)
+        save_accounts(self.accounts)
+        self.build()
+        return True
+
+    def add_account(self):
+        k = 2
+        while os.path.exists(profile_dir("Cont%d" % k)):
+            k += 1
+        pid = "Cont%d" % k
+        self.acc(pid)
+        res = self.dialog(T["new"], "%s %d" % (T["acc"], k), "")
+        if not res:
+            self.accounts.pop(pid, None)
+            return
+        os.makedirs(profile_dir(pid), exist_ok=True)
+        self.accounts[pid] = {"name": res[0], "email": res[1], "uuid": ""}
+        save_accounts(self.accounts)
+        self.build()
+        self.open(pid)
+
+    def dialog(self, title, name, email):
+        d = tk.Toplevel(self.root, bg=BG)
+        d.title(title)
+        d.resizable(False, False)
+        d.transient(self.root)
+        fr = tk.Frame(d, bg=BG, padx=22, pady=18)
+        fr.pack(fill="both", expand=True)
+        tk.Label(fr, text=title, bg=BG, fg=TEXT, font=(self.family, 15, "bold")).pack(anchor="w", pady=(0, 12))
+        entries = []
+        for lbl, val in ((T["name_lbl"], name), (T["email_lbl"], email)):
+            tk.Label(fr, text=lbl, bg=BG, fg=MUTED, font=self.f_small).pack(anchor="w", pady=(6, 3))
+            e = tk.Entry(fr, width=34, bg="#141413", fg=TEXT, insertbackground=TEXT, relief="flat",
+                         highlightthickness=1, highlightbackground=BORDER, highlightcolor=ACCENT,
+                         font=(self.family, 13))
+            e.insert(0, val)
+            e.pack(fill="x", ipady=6)
+            entries.append(e)
+        result = {}
+
+        def ok(_=None):
+            n = entries[0].get().strip()
+            if not n:
+                entries[0].focus_set()
+                return
+            result["v"] = (n, entries[1].get().strip())
+            d.destroy()
+
+        btns = tk.Frame(fr, bg=BG)
+        btns.pack(anchor="e", pady=(16, 0))
+        for text, bgc, cmd in ((T["cancel"], CARD_HOV, d.destroy), (T["save"], ACCENT, ok)):
+            b = tk.Label(btns, text=text, bg=bgc, fg="white" if bgc == ACCENT else TEXT,
+                         font=self.f_btn if bgc == ACCENT else self.f_small, padx=16, pady=7, cursor="hand2")
+            b.pack(side="left", padx=(8, 0))
+            b.bind("<ButtonRelease-1>", lambda e, c=cmd: c())
+        d.bind("<Return>", ok)
+        d.bind("<Escape>", lambda e: d.destroy())
+        d.update_idletasks()
+        x = self.root.winfo_rootx() + (self.root.winfo_width() - d.winfo_width()) // 2
+        y = self.root.winfo_rooty() + 60
+        d.geometry("+%d+%d" % (max(x, 0), max(y, 0)))
+        entries[0].focus_set()
+        entries[0].select_range(0, "end")
+        try:
+            d.grab_set()
+        except tk.TclError:
+            pass
+        self.root.wait_window(d)
+        return result.get("v")
+
+    # ------------------------------------------------ animated background
+    def _glow(self, color, radius, alpha, rings=32):
+        items = []
+        for k in range(rings):
+            f = (k + 1) / rings
+            r = radius * (1 - k / rings)
+            col = blend(BG, color, alpha * (f ** 1.6))
+            items.append((self.cv.create_oval(0, 0, 0, 0, fill=col, outline="", tags="fx"), r))
+        return {"items": items, "color": color, "radius": radius, "alpha": alpha, "x": 0.0, "y": 0.0}
+
+    def bg_at(self, x, y):
+        """Color of the animated aura at a point, so lines and particles blend in instead of looking dark."""
+        col = BG
+        for g in (self.aura1, self.aura2):
+            d = math.hypot(x - g["x"], y - g["y"])
+            if d < g["radius"]:
+                f = 1 - d / g["radius"]
+                col = blend(BG, g["color"], g["alpha"] * (f ** 1.6))
+        return col
+
+    def _place(self, g, x, y):
+        g["x"], g["y"] = x, y
+        for it, r in g["items"]:
+            self.cv.coords(it, x - r, y - r, x + r, y + r)
+
+    def _init_fx(self):
+        cv, W = self.cv, self.W
+        self.aura1 = self._glow(ACCENT, W * 0.55, 0.32)
+        self.aura2 = self._glow(VIOLET, W * 0.50, 0.22)
+        self.rays = []
+        for i in range(12):
+            self.rays.append(cv.create_line(0, 0, 0, 0, fill=BG, width=3 if i % 2 == 0 else 2,
+                                            capstyle="round", tags="fx"))
+        self.lines = [cv.create_line(0, 0, 0, 0, fill=BG, width=1, state="hidden", tags="fx") for _ in range(90)]
+        self.parts = []
+        for _ in range(24):
+            p = Particle()
+            p.x, p.y = random.uniform(0, W), random.uniform(0, 600)
+            p.vx, p.vy = random.uniform(-8, 8), random.uniform(-8, 8)
+            p.r, p.ph = random.uniform(1.0, 2.4), random.uniform(0, 6.283)
+            p.core = cv.create_oval(0, 0, 0, 0, fill=LIGHT, outline="", tags="fx")
+            self.parts.append(p)
+        cv.tag_lower("fx")
+
+    def animate(self):
+        dt = 0.033
+        self.t += dt
+        t, W, H, cv = self.t, self.W, self.H, self.cv
+        self._place(self.aura1, W * (0.82 + 0.10 * math.sin(t * 0.21)), H * (0.10 + 0.07 * math.cos(t * 0.17)))
+        self._place(self.aura2, W * (0.14 + 0.08 * math.cos(t * 0.15)), H * (0.92 + 0.05 * math.sin(t * 0.23)))
+        cx, cy = W - 62, 46
+        rot, pulse = t * 0.12, 0.75 + 0.25 * math.sin(t * 1.3)
+        ray_bg = self.bg_at(cx, cy)
+        for i, ln in enumerate(self.rays):
+            cv.itemconfig(ln, fill=blend(ray_bg, "#FFD9C7", (0.30 if i % 2 == 0 else 0.18) * pulse))
+            a = rot + i * math.pi / 6
+            L = (30 if i % 2 == 0 else 18) * pulse
+            cv.coords(ln, cx + math.cos(a) * 7, cy + math.sin(a) * 7,
+                      cx + math.cos(a) * (7 + L), cy + math.sin(a) * (7 + L))
+        for p in self.parts:
+            p.x += p.vx * dt
+            p.y += p.vy * dt
+            if p.x < -10: p.x = W + 10
+            elif p.x > W + 10: p.x = -10
+            if p.y < -10: p.y = H + 10
+            elif p.y > H + 10: p.y = -10
+            f = 0.55 + 0.45 * math.sin(t * 2.0 + p.ph)
+            cv.coords(p.core, p.x - p.r, p.y - p.r, p.x + p.r, p.y + p.r)
+            cv.itemconfig(p.core, fill=blend(self.bg_at(p.x, p.y), LIGHT, 0.45 + 0.5 * f))
+        n, D = 0, 105.0
+        ps = self.parts
+        for i in range(len(ps)):
+            for j in range(i + 1, len(ps)):
+                if n >= len(self.lines):
+                    break
+                dx, dy = ps[i].x - ps[j].x, ps[i].y - ps[j].y
+                d = math.hypot(dx, dy)
+                if d < D:
+                    ln = self.lines[n]
+                    cv.coords(ln, ps[i].x, ps[i].y, ps[j].x, ps[j].y)
+                    mid = self.bg_at((ps[i].x + ps[j].x) / 2, (ps[i].y + ps[j].y) / 2)
+                    cv.itemconfig(ln, fill=blend(mid, LIGHT, (1 - d / D) * 0.30), state="normal")
+                    n += 1
+        for ln in self.lines[n:]:
+            cv.itemconfig(ln, state="hidden")
+        self.root.after(33, self.animate)
+
+    def run(self):
+        self.root.update_idletasks()
+        sw, sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
+        self.root.geometry("+%d+%d" % ((sw - self.W) // 2, max((sh - self.H) // 3, 20)))
+        self.root.mainloop()
+
+
+if __name__ == "__main__":
+    App().run()

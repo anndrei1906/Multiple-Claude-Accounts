@@ -1,0 +1,18 @@
+@echo off
+rem Claude Accounts - uninstaller. Removes the app and its Start menu shortcut.
+rem Your extra Claude profiles (%APPDATA%\Claude-ContN) and the account list are kept unless you choose to delete them.
+setlocal
+del /q "%APPDATA%\Microsoft\Windows\Start Menu\Programs\Claude Accounts.lnk" 2>nul
+del /q "%APPDATA%\Microsoft\Windows\Start Menu\Programs\Conturi Claude.lnk" 2>nul
+rmdir /s /q "%LOCALAPPDATA%\Programs\Claude Accounts" 2>nul
+echo.
+echo Claude Accounts was removed. / Conturi Claude a fost dezinstalat.
+echo.
+choice /c YN /m "Also delete the extra Claude profiles and their sign-ins? / Stergi si profilurile suplimentare si login-urile lor?"
+if errorlevel 2 goto done
+for /d %%d in ("%APPDATA%\Claude-Cont*") do rmdir /s /q "%%d"
+del /q "%APPDATA%\Claude-Accounts.json" "%APPDATA%\Claude-Conturi.json" 2>nul
+echo Profiles deleted. / Profilurile au fost sterse.
+:done
+echo.
+pause

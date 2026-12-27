@@ -1,21 +1,21 @@
 {
   "app": "claude-accounts",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "date": "2026-12-27",
   "notes": {
-    "ro": "Prima versiune cu actualizări automate semnate.",
-    "en": "First version with signed automatic updates."
+    "ro": "Notificare când apare o versiune nouă, comutator în panou.",
+    "en": "Notification when a new version is out, with a switch in the panel."
   },
   "files": {
     "windows": {
       "file": "switcher.ps1",
-      "sha256": "db183349fff022a90f0e5b3b3d24639089cf0f1afafe5fdf194edfa5fe7af131",
-      "size": 37791
+      "sha256": "a2b77e3955d187dbe6bf2f8b826d50bcaf036c24257abd69390a08384b5fa28d",
+      "size": 45259
     },
     "maclinux": {
       "file": "claude_accounts.py",
-      "sha256": "8a8505b08cab821776285d4f37a00cfcb4631065028a8548db201ed77d5f10e0",
-      "size": 29814
+      "sha256": "a849cc14c48de749c98ab162feb297399fdc7ad97fbaa5f308d526a8b7afa1db",
+      "size": 36625
     }
   }
 }

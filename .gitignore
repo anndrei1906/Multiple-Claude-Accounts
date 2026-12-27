@@ -5,3 +5,5 @@ __pycache__/
 *.bak
 *.new
 repo.zip
+installer/*.exe
+installer/*.sha256

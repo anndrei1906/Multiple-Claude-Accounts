@@ -20,3 +20,11 @@ Acceptă o versiune nouă doar dacă `version.json` e semnat cu cheia privată R
 4. La următoarea deschidere, panoul utilizatorilor arată „Versiune nouă disponibilă” și butonul **Actualizează**.
 
 Numărul versiunii trebuie să fie mai mare decât cel publicat; scriptul refuză altfel.
+
+## Instalatorul .exe
+După push, publică un tag cu același număr. GitHub Actions verifică semnătura, construiește `Claude-Accounts-Setup.exe` din sursă și îl pune la Releases:
+```
+git tag v1.2.0
+git push origin v1.2.0
+```
+Dacă tag-ul nu corespunde cu `release/version.json`, build-ul se oprește.

@@ -1,0 +1,32 @@
+# Builds the Windows installer from source when a version tag (v1.2.0) is pushed.
+name: Windows installer
+on:
+  push:
+    tags: ["v*.*.*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that the tag, the signed release and the source agree
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+          python3 tools/check_release.py "$V"
+      - name: Build
+        run: |
+          sudo apt-get update && sudo apt-get install -y nsis
+          makensis -V2 -DVERSION="$VERSION" installer/claude-accounts.nsi
+          cd installer && sha256sum Claude-Accounts-Setup.exe | tee Claude-Accounts-Setup.exe.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Claude-Accounts-Setup
+          path: installer/Claude-Accounts-Setup.exe
+      - name: Publish on GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" installer/Claude-Accounts-Setup.exe installer/Claude-Accounts-Setup.exe.sha256 \
+            release/Claude-Accounts.zip --title "Claude Accounts $VERSION" --generate-notes

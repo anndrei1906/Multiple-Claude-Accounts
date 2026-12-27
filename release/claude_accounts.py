@@ -32,7 +32,7 @@ except ImportError:  # pragma: no cover
     sys.exit(1)
 
 # ---------------------------------------------------------------- version and signed updates
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.2.0"
 UPDATE_BASE = "https://raw.githubusercontent.com/anndrei1906/Multiple-Claude-Accounts/main/release/"
 UPDATE_PUBKEY_N = "roHMf05on69Ufnb1/c/6dXUzrSFsHfcOQUKgP8KPKCOMaTwCfNSA7ace1X85BBh6X0RzEkF1c/fLV12lUy9hyKJttB1qmkCtmozRRgxkLcX5iqVx/piHzTEJiry6hNe+z7OqmKdw3ayiepAm/WKymmEZXYT7o3087A93BOpTsopVde+/gx6jy1Mn+Gvw0ed/6Zv2fMP7rbctfDRQXhczsmveNEuj/gQDb1x4z8IT5QwQub6FXV6BMcqRWtWJzKqE9Q2OtNQY+CB9Hnr+wuN++0ByihxvfVLy5u6iVhyL7QyQI75hObmWJLjFl3fJkV6ALGwBM1U2eTj+xMzJbboSOk5MIFnQ9M+9HjNcSuWWtroVXo7BzxJEBIi3ctZUgWzc6locGpLwtmY51ndTUy5hO4zj4xPthLb/Y6JKSMNol3k8iKFJ2qpABvQqOAB9bM3tMV5pdtSbCKHjhXorLcmw80DlMO04bDyF+0CRkWGMTyM5VpwdEF4YI6BXaL6um3TP"
 UPDATE_PUBKEY_E = "AQAB"
@@ -42,6 +42,7 @@ HOME = os.path.expanduser("~")
 BASE = (os.path.join(HOME, "Library", "Application Support") if IS_MAC
         else os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config"))
 CONFIG = os.path.join(BASE, "Claude-Accounts.json")
+UPD_STATE = os.path.join(BASE, "Claude-Accounts-updates.json")
 PROFILE_RE = re.compile(r"^Claude-(Cont\d+)$")
 
 
@@ -94,6 +95,11 @@ T = {
     "upd_btn": "Actualizează" if RO else "Update",
     "updating": "Se actualizează..." if RO else "Updating...",
     "upd_fail": "Actualizarea a eșuat: %s" if RO else "Update failed: %s",
+    "notify": "Anunță-mă când apare o versiune nouă" if RO else "Notify me about new versions",
+    "toast": ("Deschide Conturi Claude pentru a actualiza." if RO else "Open Claude Accounts to update."),
+    "on_title": "Notificările sunt active" if RO else "Notifications are on",
+    "on_body": ("Vei fi anunțat aici când apare o versiune nouă. Le poți opri din panou." if RO
+                else "You will be told here when a new version is available. You can turn this off in the panel."),
 }
 
 # ---------------------------------------------------------------- colors
@@ -304,6 +310,129 @@ def install_update(manifest):
     os.replace(tmp, target)
     return target
 
+# ---------------------------------------------------------------- update notifications (once a day)
+REMIND_AFTER = 7 * 86400
+MAC_LABEL = "io.github.claude-accounts.updates"
+MAC_PLIST = os.path.join(HOME, "Library", "LaunchAgents", MAC_LABEL + ".plist")
+CFG_HOME = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")
+SYSTEMD_DIR = os.path.join(CFG_HOME, "systemd", "user")
+UNIT = "claude-accounts-update"
+AUTOSTART = os.path.join(CFG_HOME, "autostart", UNIT + ".desktop")
+
+
+def load_upd_state():
+    st = {"notify": True, "setup": 0, "lastVersion": "", "lastTime": 0}
+    try:
+        with open(UPD_STATE, encoding="utf-8") as f:
+            st.update(json.load(f))
+    except Exception:
+        pass
+    return st
+
+
+def save_upd_state(st):
+    try:
+        os.makedirs(BASE, exist_ok=True)
+        with open(UPD_STATE, "w", encoding="utf-8") as f:
+            json.dump(st, f, indent=2)
+    except OSError:
+        pass
+
+
+def notify(title, body):
+    if IS_MAC:
+        # Text is passed as arguments, never pasted into the script.
+        cmd = ["osascript", "-e", "on run argv", "-e",
+               "display notification (item 2 of argv) with title (item 1 of argv)", "-e", "end run", title, body]
+    else:
+        cmd = ["notify-send", "-a", T["app"], "-i", "claude-desktop", "--", title, body.replace("<", "&lt;")]
+    return subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15).returncode == 0
+
+
+def _notify_quiet(title, body):
+    try:
+        notify(title, body)
+    except Exception:
+        pass
+
+
+def background_check():
+    st = load_upd_state()
+    if not st["notify"]:
+        return
+    m = check_update()
+    if not m:
+        return
+    now = int(time.time())
+    if st["lastVersion"] == m["version"] and now - int(st["lastTime"] or 0) < REMIND_AFTER:
+        return
+    notes = (m.get("notes") or {}).get("ro" if RO else "en") or ""
+    if notify(T["upd_avail"] % m["version"], (notes + "\n" + T["toast"]).strip()):
+        st["lastVersion"], st["lastTime"] = m["version"], now
+        save_upd_state(st)
+
+
+def _quiet(*cmd):
+    try:
+        return subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15).returncode == 0
+    except Exception:
+        return False
+
+
+def _write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def _remove(path):
+    try:
+        os.remove(path)
+    except OSError:
+        pass
+
+
+def enable_notifications():
+    me, py = os.path.abspath(__file__), sys.executable
+    if IS_MAC:
+        import plistlib
+        os.makedirs(os.path.dirname(MAC_PLIST), exist_ok=True)
+        _quiet("launchctl", "unload", MAC_PLIST)
+        with open(MAC_PLIST, "wb") as f:
+            plistlib.dump({"Label": MAC_LABEL, "ProgramArguments": [py, me, "--check-update"],
+                           "StartCalendarInterval": {"Hour": random.randint(10, 17), "Minute": random.randint(0, 59)},
+                           "ProcessType": "Background"}, f)
+        _quiet("launchctl", "load", MAC_PLIST)
+        return
+    q = '"%s" "%s" --check-update' % (py, me)
+    _write(os.path.join(SYSTEMD_DIR, UNIT + ".service"),
+           "[Unit]\nDescription=Claude Accounts: check for a signed new version\n\n"
+           "[Service]\nType=oneshot\nExecStart=%s\n" % q.replace("%", "%%"))
+    _write(os.path.join(SYSTEMD_DIR, UNIT + ".timer"),
+           "[Unit]\nDescription=Claude Accounts: daily update check\n\n"
+           "[Timer]\nOnCalendar=*-*-* 10:00:00\nRandomizedDelaySec=8h\nPersistent=true\n\n"
+           "[Install]\nWantedBy=timers.target\n")
+    if _quiet("systemctl", "--user", "daemon-reload") and _quiet("systemctl", "--user", "enable", "--now", UNIT + ".timer"):
+        _remove(AUTOSTART)
+    else:  # no systemd user session: check once at every login instead
+        for ext in (".service", ".timer"):
+            _remove(os.path.join(SYSTEMD_DIR, UNIT + ext))
+        _write(AUTOSTART, "[Desktop Entry]\nType=Application\nName=Claude Accounts update check\n"
+                          "Exec=%s\nNoDisplay=true\nX-GNOME-Autostart-Delay=60\n" % q)
+
+
+def disable_notifications():
+    if IS_MAC:
+        _quiet("launchctl", "unload", MAC_PLIST)
+        _remove(MAC_PLIST)
+        return
+    _quiet("systemctl", "--user", "disable", "--now", UNIT + ".timer")
+    for ext in (".service", ".timer"):
+        _remove(os.path.join(SYSTEMD_DIR, UNIT + ext))
+    _remove(AUTOSTART)
+    _quiet("systemctl", "--user", "daemon-reload")
+
+
 # ---------------------------------------------------------------- data
 def load_accounts():
     try:
@@ -367,6 +496,7 @@ class App:
         self.cards = {}
         self.update = None
         self._upd_result = None
+        self.upd_state = load_upd_state()
         self.t = 0.0
         self.cv = tk.Canvas(self.root, width=self.W, height=300, bg=BG, highlightthickness=0, bd=0)
         self.cv.pack()
@@ -378,6 +508,8 @@ class App:
         self.root.after(3000, self.refresh_loop)
         threading.Thread(target=lambda: setattr(self, "_upd_result", ("done", check_update())), daemon=True).start()
         self.root.after(500, self._poll_update)
+        if self.upd_state["notify"] and int(self.upd_state["setup"]) < 1:
+            self.root.after(1500, lambda: self._set_notify(True))
         if not (MAC_APP if IS_MAC else LINUX_EXE):
             self.cv.create_text(self.W / 2, self.H - 8, text=T["no_claude"], fill=AMBER, font=self.f_small, anchor="s", tags="warn")
 
@@ -429,9 +561,34 @@ class App:
         cv.tag_bind(tag, "<Enter>", lambda e: (cv.itemconfig(bg, fill=CARD_HOV), cv.configure(cursor="hand2")))
         cv.tag_bind(tag, "<Leave>", lambda e: (cv.itemconfig(bg, fill=CARD), cv.configure(cursor="")))
         cv.tag_bind(tag, "<ButtonRelease-1>", lambda e: self.add_account())
+        ny, on = y + self.ADD_H + 10, bool(self.upd_state["notify"])
+        cv.create_rectangle(P + 2, ny + 1, P + 13, ny + 12, fill=ACCENT if on else CARD, outline=ACCENT if on else GREY,
+                            tags=("ui", "notifybox"))
+        if on:
+            cv.create_line(P + 4, ny + 7, P + 7, ny + 10, P + 11, ny + 4, fill="white", width=2, tags=("ui", "notifybox"))
+        cv.create_text(P + 20, ny, text=T["notify"], fill=MUTED, font=(self.family, 9), anchor="nw",
+                       tags=("ui", "notifybox"))
+        cv.tag_bind("notifybox", "<Enter>", lambda e: cv.configure(cursor="hand2"))
+        cv.tag_bind("notifybox", "<Leave>", lambda e: cv.configure(cursor=""))
+        cv.tag_bind("notifybox", "<ButtonRelease-1>", lambda e: self._set_notify(not self.upd_state["notify"]))
         cv.create_text(W - P - 2, y + self.ADD_H + 10, text="v" + APP_VERSION, fill=GREY,
                        font=(self.family, 9), anchor="ne", tags="ui")
         self.update_status()
+
+    def _set_notify(self, on):
+        try:
+            if on:
+                enable_notifications()
+            else:
+                disable_notifications()
+        except Exception as ex:
+            sys.stderr.write("notifications: %s\n" % ex)
+            return
+        self.upd_state["notify"], self.upd_state["setup"] = on, 1 if on else 0
+        save_upd_state(self.upd_state)
+        self.build()
+        if on:
+            threading.Thread(target=lambda: _notify_quiet(T["on_title"], T["on_body"]), daemon=True).start()
 
     # ------------------------------------------------ update bar
     def _poll_update(self):
@@ -723,4 +880,10 @@ class App:
 
 
 if __name__ == "__main__":
-    App().run()
+    if "--check-update" in sys.argv[1:]:
+        try:
+            background_check()
+        except Exception as ex:
+            sys.stderr.write("update check: %s\n" % ex)
+    else:
+        App().run()

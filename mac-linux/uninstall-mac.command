@@ -1,5 +1,8 @@
 #!/bin/bash
 # Claude Accounts - uninstaller for macOS
+PL="$HOME/Library/LaunchAgents/io.github.claude-accounts.updates.plist"
+launchctl unload "$PL" 2>/dev/null
+rm -f "$PL" "$HOME/Library/Application Support/Claude-Accounts-updates.json"
 rm -rf "$HOME/Applications/Claude Accounts.app"
 echo "Claude Accounts was removed."
 read -r -p "Also delete the extra Claude profiles and their sign-ins? [y/N] " a

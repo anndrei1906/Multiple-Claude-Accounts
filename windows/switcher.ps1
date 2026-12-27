@@ -1,13 +1,14 @@
 ﻿# Claude Accounts / Conturi Claude - switch between several Claude Desktop accounts on Windows.
 # Unofficial tool, not affiliated with Anthropic. MIT License.
+param([switch]$CheckUpdate)   # -CheckUpdate: verificare in fundal, fara fereastra
 $ErrorActionPreference = 'Stop'
 
 # ---------- Versiune si actualizari semnate ----------
-$AppVersion = '1.1.0'
+$AppVersion = '1.2.0'
 $UpdateBase      = 'https://raw.githubusercontent.com/anndrei1906/Multiple-Claude-Accounts/main/release/'
 $UPDATE_PUBKEY_N = 'roHMf05on69Ufnb1/c/6dXUzrSFsHfcOQUKgP8KPKCOMaTwCfNSA7ace1X85BBh6X0RzEkF1c/fLV12lUy9hyKJttB1qmkCtmozRRgxkLcX5iqVx/piHzTEJiry6hNe+z7OqmKdw3ayiepAm/WKymmEZXYT7o3087A93BOpTsopVde+/gx6jy1Mn+Gvw0ed/6Zv2fMP7rbctfDRQXhczsmveNEuj/gQDb1x4z8IT5QwQub6FXV6BMcqRWtWJzKqE9Q2OtNQY+CB9Hnr+wuN++0ByihxvfVLy5u6iVhyL7QyQI75hObmWJLjFl3fJkV6ALGwBM1U2eTj+xMzJbboSOk5MIFnQ9M+9HjNcSuWWtroVXo7BzxJEBIi3ctZUgWzc6locGpLwtmY51ndTUy5hO4zj4xPthLb/Y6JKSMNol3k8iKFJ2qpABvQqOAB9bM3tMV5pdtSbCKHjhXorLcmw80DlMO04bDyF+0CRkWGMTyM5VpwdEF4YI6BXaL6um3TP'
 $UPDATE_PUBKEY_E = 'AQAB'
-Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml, System.Drawing
+if (-not $CheckUpdate) { Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml, System.Drawing }
 
 $Here       = $PSScriptRoot
 $ConfigPath = Join-Path $env:APPDATA 'Claude-Accounts.json'
@@ -25,6 +26,8 @@ $T = if ($IsRo) { @{
     cancel='Anulează'; save='Salvează'; desc='Comută între conturile Claude'; err='A apărut o eroare'; details='Detalii'
     noClaude='Nu am găsit aplicația Claude Desktop instalată.'
     updAvail='Versiune nouă disponibilă: {0}'; updBtn='Actualizează'; updating='Se actualizează...'; updFail='Actualizarea a eșuat: {0}'
+    notifyLbl='Anunță-mă când apare o versiune nouă'; notifyTip='Verifică o dată pe zi în fundal, printr-o sarcină programată Windows'
+    toastBody='Click pentru a deschide panoul și a actualiza.'; onTitle='Notificările sunt active'; onBody='Vei fi anunțat aici când apare o versiune nouă. Le poți opri din panou.'
 } } else { @{
     appName='Claude Accounts'; subtitle='Pick the account you want to work in'; close='Close'; add='+   Add account'
     main='Main account'; acc='Account'; mainTag='main profile'; openBtn='Open'; swBtn='Switch'
@@ -34,9 +37,132 @@ $T = if ($IsRo) { @{
     cancel='Cancel'; save='Save'; desc='Switch between your Claude accounts'; err='An error occurred'; details='Details'
     noClaude='Claude Desktop does not seem to be installed.'
     updAvail='New version available: {0}'; updBtn='Update'; updating='Updating...'; updFail='Update failed: {0}'
+    notifyLbl='Notify me about new versions'; notifyTip='Checks once a day in the background, using a Windows scheduled task'
+    toastBody='Click to open the panel and update.'; onTitle='Notifications are on'; onBody='You will be told here when a new version is available. You can turn this off in the panel.'
 } }
 $LogPath    = Join-Path $env:TEMP 'claude-conturi-log.txt'
 function Log([string]$m) { try { Add-Content -Path $LogPath -Value "$(Get-Date -Format s) $m" } catch {} }
+
+$AppUserModelId = 'ClaudeAccounts.Switcher'
+$InstallDir = Join-Path $env:LOCALAPPDATA 'Programs\Claude Accounts'
+$PsExe      = "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe"
+$StatePath  = Join-Path $env:APPDATA 'Claude-Accounts-updates.json'
+$TaskName   = 'Claude Accounts - update check'
+$ClassesKey = 'HKCU:\Software\Classes'
+
+# ---------- Verificare semnatura RSA + SHA-256 ----------
+function Test-UpdateSignature([byte[]]$data, [byte[]]$sig) {
+    $p = New-Object System.Security.Cryptography.RSAParameters
+    $p.Modulus  = [Convert]::FromBase64String($UPDATE_PUBKEY_N)
+    $p.Exponent = [Convert]::FromBase64String($UPDATE_PUBKEY_E)
+    try {
+        $rsa = New-Object System.Security.Cryptography.RSACng
+        $rsa.ImportParameters($p)
+        return $rsa.VerifyData($data, $sig, [System.Security.Cryptography.HashAlgorithmName]::SHA256,
+                               [System.Security.Cryptography.RSASignaturePadding]::Pkcs1)
+    } catch {
+        $rsa = New-Object System.Security.Cryptography.RSACryptoServiceProvider
+        $rsa.ImportParameters($p)
+        return $rsa.VerifyData($data, 'SHA256', $sig)
+    }
+}
+
+function Get-Sha256Hex([byte[]]$bytes) {
+    $h = [System.Security.Cryptography.SHA256]::Create().ComputeHash($bytes)
+    return ([BitConverter]::ToString($h) -replace '-', '').ToLower()
+}
+
+function Read-SignedManifest([byte[]]$data, [string]$sigText) {
+    # Intoarce manifestul doar daca e semnat corect si contine o versiune mai noua; altfel $null
+    $sig = [Convert]::FromBase64String($sigText.Trim())
+    if (-not (Test-UpdateSignature $data $sig)) { Log 'update check: INVALID signature, ignored'; return $null }
+    $m = [Text.Encoding]::UTF8.GetString($data) | ConvertFrom-Json
+    if ($m.app -ne 'claude-accounts' -or -not $m.files.windows) { return $null }
+    if ([version]$m.version -le [version]$AppVersion) { return $null }
+    return $m
+}
+
+# ---------- Notificari Windows ----------
+function Load-UpdState {
+    $st = @{ notify = $true; setup = 0; lastVersion = ''; lastTime = '' }
+    if (Test-Path $StatePath) {
+        try {
+            $o = Get-Content $StatePath -Raw -Encoding UTF8 | ConvertFrom-Json
+            foreach ($k in @($st.Keys)) { if ($null -ne $o.$k) { $st[$k] = $o.$k } }
+        } catch { Log "state: $($_.Exception.Message)" }
+    }
+    return $st
+}
+function Save-UpdState($st) { $st | ConvertTo-Json | Set-Content -Path $StatePath -Encoding UTF8 }
+
+function Get-ToastXml([string]$title, [string]$body) {
+    $t = [Security.SecurityElement]::Escape($title); $b = [Security.SecurityElement]::Escape($body)
+    return "<toast activationType=`"protocol`" launch=`"claude-accounts:open`"><visual><binding template=`"ToastGeneric`"><text>$t</text><text>$b</text></binding></visual></toast>"
+}
+function Show-Toast([string]$title, [string]$body) {
+    [void][Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime]
+    [void][Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime]
+    $x = New-Object Windows.Data.Xml.Dom.XmlDocument
+    $x.LoadXml((Get-ToastXml $title $body))
+    [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($AppUserModelId).Show([Windows.UI.Notifications.ToastNotification]::new($x))
+}
+
+function Enable-UpdateNotifications {
+    $script = Join-Path $InstallDir 'switcher.ps1'
+    # Numele si iconita afisate in notificare
+    $k = "$ClassesKey\AppUserModelId\$AppUserModelId"
+    New-Item -Path $k -Force | Out-Null
+    Set-ItemProperty -Path $k -Name 'DisplayName' -Value $T.appName
+    $ico = Join-Path $InstallDir 'claude.ico'
+    if (Test-Path $ico) { Set-ItemProperty -Path $k -Name 'IconUri' -Value $ico }
+    # Click pe notificare: deschide panoul. Comanda nu preia nimic din adresa (fara %1), deci un site nu poate trimite argumente.
+    $u = "$ClassesKey\claude-accounts"
+    New-Item -Path "$u\shell\open\command" -Force | Out-Null
+    Set-ItemProperty -Path $u -Name '(default)' -Value 'URL:Claude Accounts'
+    Set-ItemProperty -Path $u -Name 'URL Protocol' -Value ''
+    Set-ItemProperty -Path "$u\shell\open\command" -Name '(default)' -Value "`"$PsExe`" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$script`""
+    # Verificare zilnica, la o ora aleatorie intre 10 si 18; daca PC-ul e oprit, ruleaza la prima ocazie
+    $psArgs = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$script`" -CheckUpdate"
+    if ([Environment]::OSVersion.Version.Build -ge 17763) {
+        $act = New-ScheduledTaskAction -Execute "$env:WINDIR\System32\conhost.exe" -Argument "--headless `"$PsExe`" $psArgs"
+    } else {
+        $act = New-ScheduledTaskAction -Execute $PsExe -Argument $psArgs
+    }
+    $trg = New-ScheduledTaskTrigger -Daily -At ([DateTime]::Today.AddMinutes((Get-Random -Minimum 600 -Maximum 1080)))
+    $set = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 5)
+    Register-ScheduledTask -TaskName $TaskName -Action $act -Trigger $trg -Settings $set -Description 'Claude Accounts: checks once a day for a signed new version. Turn it off in the Claude Accounts panel.' -Force | Out-Null
+}
+function Disable-UpdateNotifications {
+    Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue
+}
+
+# ---------- Modul de fundal: verifica, anunta si iese ----------
+if ($CheckUpdate) {
+    try {
+        $st = Load-UpdState
+        if (-not $st.notify) { exit 0 }
+        [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+        $bust = '?t=' + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+        $wc = New-Object System.Net.WebClient
+        $m = Read-SignedManifest ($wc.DownloadData($UpdateBase + 'version.json' + $bust)) ($wc.DownloadString($UpdateBase + 'version.json.sig' + $bust))
+        if ($m) {
+            # Aceeasi versiune: reaminteste cel mult o data la 7 zile
+            $recent = $false
+            if ($st.lastVersion -eq $m.version -and $st.lastTime) {
+                $recent = ([DateTimeOffset]::UtcNow.ToUnixTimeSeconds() - [long]$st.lastTime) -lt 604800
+            }
+            if (-not $recent) {
+                $notes = if ($IsRo) { [string]$m.notes.ro } else { [string]$m.notes.en }
+                Show-Toast ($T.updAvail -f $m.version) ("$notes`n$($T.toastBody)".Trim())
+                $st.lastVersion = [string]$m.version
+                $st.lastTime = [string][DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+                Save-UpdState $st
+                Log "notified $($m.version)"
+            }
+        }
+    } catch { Log "background check: $($_.Exception.Message)" }
+    exit 0
+}
 
 trap {
     Log "EROARE: $($_ | Out-String)"
@@ -236,10 +362,6 @@ if ($pkg) {
 }
 
 # ---------- Instalare in %LOCALAPPDATA%\Programs + scurtatura in Start ----------
-$AppUserModelId = 'ClaudeAccounts.Switcher'
-$InstallDir = Join-Path $env:LOCALAPPDATA 'Programs\Claude Accounts'
-$PsExe      = "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe"
-
 if ($Here.TrimEnd('\') -ne $InstallDir.TrimEnd('\')) {
     # Prima rulare dintr-un alt loc (ex. Desktop): copiaza programul in folderul de instalare si reporneste de acolo
     New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
@@ -462,7 +584,10 @@ $Styles
       </Border>
       <StackPanel x:Name="List"/>
       <Button x:Name="AddBtn" Style="{StaticResource Ghost}" Margin="0,4,0,0" Padding="14,10" Content="$($T.add)"/>
-      <TextBlock Text="v$AppVersion" Foreground="#6B6A66" FontSize="10" HorizontalAlignment="Right" Margin="0,8,2,0"/>
+      <Grid Margin="2,10,2,0">
+        <CheckBox x:Name="NotifyBox" Content="$($T.notifyLbl)" ToolTip="$($T.notifyTip)" Foreground="#9C9A92" FontSize="11" HorizontalAlignment="Left" VerticalContentAlignment="Center" Cursor="Hand"/>
+        <TextBlock Text="v$AppVersion" Foreground="#6B6A66" FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+      </Grid>
     </StackPanel>
    </Grid>
   </Border>
@@ -640,28 +765,7 @@ $Window.FindName('AddBtn').Add_Click({
     Open-Account $id
 })
 
-# ---------- Actualizari: verificare semnatura RSA + SHA-256 ----------
-function Test-UpdateSignature([byte[]]$data, [byte[]]$sig) {
-    $p = New-Object System.Security.Cryptography.RSAParameters
-    $p.Modulus  = [Convert]::FromBase64String($UPDATE_PUBKEY_N)
-    $p.Exponent = [Convert]::FromBase64String($UPDATE_PUBKEY_E)
-    try {
-        $rsa = New-Object System.Security.Cryptography.RSACng
-        $rsa.ImportParameters($p)
-        return $rsa.VerifyData($data, $sig, [System.Security.Cryptography.HashAlgorithmName]::SHA256,
-                               [System.Security.Cryptography.RSASignaturePadding]::Pkcs1)
-    } catch {
-        $rsa = New-Object System.Security.Cryptography.RSACryptoServiceProvider
-        $rsa.ImportParameters($p)
-        return $rsa.VerifyData($data, 'SHA256', $sig)
-    }
-}
-
-function Get-Sha256Hex([byte[]]$bytes) {
-    $h = [System.Security.Cryptography.SHA256]::Create().ComputeHash($bytes)
-    return ([BitConverter]::ToString($h) -replace '-', '').ToLower()
-}
-
+# ---------- Actualizari in panou ----------
 function Start-UpdateCheck {
     if ($UpdateBase -like '*OWNER/REPO*' -or $UPDATE_PUBKEY_N -eq 'PUBKEY_MODULUS') { return }
     try {
@@ -690,11 +794,8 @@ function Complete-UpdateCheck {
     try {
         if ($t[0].IsFaulted -or $t[1].IsFaulted) { Log 'update check: download failed'; return }
         $data = [byte[]]$t[0].Result
-        $sig  = [Convert]::FromBase64String(([string]$t[1].Result).Trim())
-        if (-not (Test-UpdateSignature $data $sig)) { Log 'update check: INVALID signature, ignored'; return }
-        $m = [Text.Encoding]::UTF8.GetString($data) | ConvertFrom-Json
-        if ($m.app -ne 'claude-accounts' -or -not $m.files.windows) { return }
-        if ([version]$m.version -le [version]$AppVersion) { return }
+        $m = Read-SignedManifest $data ([string]$t[1].Result)
+        if (-not $m) { return }
         $script:UpdManifest = $m
         $script:Window.FindName('UpdText').Text = ($T.updAvail -f $m.version)
         $notes = if ($IsRo) { $m.notes.ro } else { $m.notes.en }
@@ -735,7 +836,33 @@ function Install-Update {
 }
 
 $Window.FindName('UpdBtn').Add_Click({ Install-Update })
-$Window.Add_ContentRendered({ Start-UpdateCheck })
+$script:UpdState = Load-UpdState
+$NotifyBox = $Window.FindName('NotifyBox')
+$NotifyBox.IsChecked = [bool]$script:UpdState.notify
+$NotifyBox.Add_Click({
+    $on = [bool]$this.IsChecked
+    try {
+        if ($on) { Enable-UpdateNotifications; Show-Toast $T.onTitle $T.onBody } else { Disable-UpdateNotifications }
+        $script:UpdState.notify = $on
+        $script:UpdState.setup = if ($on) { 1 } else { 0 }
+        Save-UpdState $script:UpdState
+    } catch {
+        Log "notify toggle: $($_.Exception.Message)"
+        $this.IsChecked = -not $on
+    }
+})
+$Window.Add_ContentRendered({
+    Start-UpdateCheck
+    # La prima pornire a acestei versiuni: activeaza verificarea zilnica si anunta utilizatorul printr-o notificare
+    if ($script:UpdState.notify -and [int]$script:UpdState.setup -lt 1) {
+        try {
+            Enable-UpdateNotifications
+            $script:UpdState.setup = 1
+            Save-UpdState $script:UpdState
+            Show-Toast $T.onTitle $T.onBody
+        } catch { Log "notify setup: $($_.Exception.Message)" }
+    }
+})
 
 $timer = New-Object System.Windows.Threading.DispatcherTimer
 $timer.Interval = [TimeSpan]::FromSeconds(3)

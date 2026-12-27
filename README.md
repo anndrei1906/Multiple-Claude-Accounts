@@ -18,6 +18,9 @@ Nothing is sent anywhere. The tool never reads passwords, cookies or tokens. Cla
 Download the ZIP and extract it first.
 
 ### Windows 10 / 11
+**Installer:** download `Claude-Accounts-Setup.exe` from [Releases](https://github.com/anndrei1906/Multiple-Claude-Accounts/releases/latest) and run it. It is built by GitHub Actions from this repository. It is not code-signed yet, so Windows SmartScreen may show a warning.
+
+**Or from the ZIP:**
 1. Open the `windows` folder and double-click **Install.cmd**.
 2. The panel opens and adds **Claude Accounts** to the Start menu. Right-click it there and choose **Pin to taskbar**.
 
@@ -45,12 +48,21 @@ It installs `python3-tk` if needed (asks for your password), then adds **Claude 
 
 Tip: when you sign in to a new profile, finish the browser sign-in while only that Claude window is waiting for it. If the sign-in seems stuck, close the other Claude windows for a moment.
 
-## Updates
-The panel checks for a new version each time it opens. When one is available it shows **New version available** with an **Update** button; the update installs in a few seconds and keeps all your accounts.
+## Updates and notifications
+The panel checks for a new version each time it opens. It also checks once a day in the background and shows a system notification when one is available (at most once a week for the same version). Turn the background check off with **Notify me about new versions** at the bottom of the panel.
+
+What this adds to your computer, for your user only:
+- Windows: the scheduled task `Claude Accounts - update check` and the `claude-accounts:` link that opens the panel when you click the notification
+- macOS: the LaunchAgent `io.github.claude-accounts.updates`
+- Linux: the systemd user timer `claude-accounts-update` (or an autostart entry where systemd is not available)
+
 Every update is signed by the author (RSA-3072). The app refuses anything that is not signed with the author's key or whose file does not match its published SHA-256, so a compromised download location cannot push modified code.
 
+## Privacy
+The app has no accounts, analytics or telemetry. The only connection it makes is to `raw.githubusercontent.com`, to check for and download updates from this repository; GitHub sees your IP address and the app version, as with any download. Account names and emails you type stay on your computer.
+
 ## Uninstall
-- Windows: `windows\Uninstall.cmd`
+- Windows: **Settings > Apps > Claude Accounts** if you used the installer, or `windows\Uninstall.cmd`
 - macOS: `mac-linux/uninstall-mac.command`
 - Linux: `bash mac-linux/uninstall-linux.sh`
 
@@ -63,6 +75,8 @@ Each one asks whether to also delete the extra profiles. Your main Claude accoun
 | macOS | `~/Library/Application Support/Claude-Cont2`… | `~/Library/Application Support/Claude-Accounts.json` |
 | Linux | `~/.config/Claude-Cont2`… | `~/.config/Claude-Accounts.json` |
 
+See also: [Code signing policy](CODE_SIGNING_POLICY.md)
+
 ---
 
 ## Română
@@ -74,13 +88,15 @@ Folosește mai multe conturi Claude în paralel în aplicația **Claude Desktop*
 **Cum funcționează:** pentru fiecare cont suplimentar, Claude Desktop pornește cu propriul folder de profil, deci fiecare cont își păstrează login-ul, conversațiile și setările. Contul principal rămâne neatins. Nu se trimite nimic nicăieri și nu se citesc parole, cookie-uri sau token-uri. Email-ul îl scrii o singură dată pentru fiecare cont.
 
 **Instalare** (dezarhivează ZIP-ul mai întâi):
-- **Windows:** dublu-click pe `windows\Install.cmd`. Apoi în Start: click dreapta pe **Conturi Claude** > **Pin to taskbar**.
+- **Windows:** rulează `Claude-Accounts-Setup.exe` din [Releases](https://github.com/anndrei1906/Multiple-Claude-Accounts/releases/latest) sau, din ZIP, dublu-click pe `windows\Install.cmd`. Apoi în Start: click dreapta pe **Conturi Claude** > **Pin to taskbar**.
 - **macOS:** click dreapta pe `mac-linux/install-mac.command` > **Open**. Aplicația apare în `Applications` din folderul tău; trage-o în Dock.
 - **Linux:** `cd mac-linux && bash install-linux.sh`, apoi caută **Conturi Claude** în meniul de aplicații.
 
 **Folosire:** **Deschide / Comută** pornește contul sau îi aduce fereastra în față, **✎** setează numele și email-ul, **+ Adaugă cont** creează un profil nou în care te loghezi cu alt cont.
 
-**Actualizări:** panoul verifică la fiecare deschidere dacă există o versiune nouă și afișează **Actualizează**. Fiecare actualizare e semnată digital de autor; aplicația refuză orice fișier nesemnat sau modificat.
+**Actualizări:** panoul verifică la fiecare deschidere și, o dată pe zi, în fundal. Când apare o versiune nouă primești o notificare. Verificarea din fundal se oprește din panou: **Anunță-mă când apare o versiune nouă**. Fiecare actualizare e semnată digital de autor; aplicația refuză orice fișier nesemnat sau modificat.
+
+**Confidențialitate:** fără telemetrie. Aplicația se conectează doar la `raw.githubusercontent.com`, pentru actualizări. Numele și email-urile rămân pe calculatorul tău.
 
 **Dezinstalare:** `Uninstall.cmd` (Windows), `uninstall-mac.command` (macOS) sau `uninstall-linux.sh` (Linux). Te întreabă dacă vrei să ștergi și profilurile suplimentare.
 

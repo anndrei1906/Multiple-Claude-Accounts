@@ -4,6 +4,11 @@ rem Your extra Claude profiles (%APPDATA%\Claude-ContN) and the account list are
 setlocal
 del /q "%APPDATA%\Microsoft\Windows\Start Menu\Programs\Claude Accounts.lnk" 2>nul
 del /q "%APPDATA%\Microsoft\Windows\Start Menu\Programs\Conturi Claude.lnk" 2>nul
+schtasks /delete /tn "Claude Accounts - update check" /f >nul 2>&1
+reg delete "HKCU\Software\Classes\claude-accounts" /f >nul 2>&1
+reg delete "HKCU\Software\Classes\AppUserModelId\ClaudeAccounts.Switcher" /f >nul 2>&1
+reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\ClaudeAccounts" /f >nul 2>&1
+del /q "%APPDATA%\Claude-Accounts-updates.json" 2>nul
 rmdir /s /q "%LOCALAPPDATA%\Programs\Claude Accounts" 2>nul
 echo.
 echo Claude Accounts was removed. / Conturi Claude a fost dezinstalat.

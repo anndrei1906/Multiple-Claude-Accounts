@@ -5,3 +5,6 @@ release/** -text
 *.command text eol=lf
 *.sh text eol=lf
 *.py text eol=lf
+*.ico binary
+*.nsi text eol=lf
+*.yml text eol=lf
